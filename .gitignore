@@ -1,0 +1,32 @@
+# raw downloads are reproducible via preprocessing/fetch_data.py
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/SOURCES.json
+
+# builds and dependencies
+node_modules/
+web/dist/
+dist/
+dist-bundle/
+server/bin/
+server/data/
+*.exe
+*.tar.gz
+*.sha256
+__pycache__/
+*.pyc
+.venv/
+
+# deployment secrets and state
+.env
+.env.prod
+backups/
+
+# local-only developer notes
+DEVELOPER_NOTES.md
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
