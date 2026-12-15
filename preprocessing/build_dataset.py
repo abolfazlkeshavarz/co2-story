@@ -121,7 +121,9 @@ def read_csv(path: Path) -> list[dict]:
 def write_json(path: Path, payload) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=False)
-    path.write_text(text + "\n", encoding="utf-8")
+    # newline="\n": identical bytes on Windows, macOS and Linux
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text + "\n")
 
 
 # ------------------------------------------------------------------- the build

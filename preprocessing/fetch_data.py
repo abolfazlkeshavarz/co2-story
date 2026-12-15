@@ -72,7 +72,8 @@ def main() -> int:
         record["retrieved"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         records.append(record)
         print(f"  saved {target.relative_to(ROOT)}  {record['bytes']:,} bytes  sha256={record['sha256'][:12]}...")
-    (RAW / "SOURCES.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+    with (RAW / "SOURCES.json").open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(records, indent=2) + "\n")
     print("wrote data/raw/SOURCES.json")
     return 0
 
