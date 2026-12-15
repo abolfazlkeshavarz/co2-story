@@ -102,6 +102,22 @@ class EndToEndTest(unittest.TestCase):
             self.assertEqual(len(panel["data"]["CHN"]["co2pc"]), bd.LAST_YEAR - bd.PANEL_FROM + 1)
             # GDP has no data after its last year: must stay null, never zero
             self.assertIsNone(panel["data"]["CHN"]["gdppc"][-1])
+            # the map joins on the numeric ISO code, which must come through from the UN table
+            self.assertEqual(panel["countries"]["CHN"]["id"], 156)
+            self.assertEqual(panel["countries"]["USA"]["id"], 840)
+
+            insights = json.loads((out / "insights.json").read_text(encoding="utf-8"))
+            for label in ("first", "last"):
+                shares = insights["regions"][label]["co2_share"]
+                self.assertAlmostEqual(sum(shares.values()), 100, places=6)
+                self.assertAlmostEqual(sum(insights["regions"][label]["pop_share"].values()), 100, places=6)
+            self.assertEqual(insights["distribution"]["last"]["n"], 2)
+            self.assertIsNone(insights["regions"]["ratio_oceania_africa"])  # no such regions in the fixture
+
+    def test_weighted_median(self):
+        self.assertEqual(bd._weighted_median([(1, 1), (2, 1), (3, 10)]), 3)
+        self.assertEqual(bd._weighted_median([(1, 5), (2, 1)]), 1)
+        self.assertIsNone(bd._weighted_median([]))
 
     def test_deterministic(self):
         # same input twice -> identical bytes is checked by CI on the real data

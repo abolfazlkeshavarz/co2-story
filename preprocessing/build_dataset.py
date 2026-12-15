@@ -49,6 +49,8 @@ GROUPS = [
 # The UN M49 table has no region for Taiwan (it is listed without one), so the
 # one missing assignment is made by hand and disclosed in the methodology.
 REGION_OVERRIDES = {"TWN": ("Asia", "Eastern Asia")}
+# Same story for the numeric ISO 3166-1 code that the map joins on.
+NUMERIC_OVERRIDES = {"TWN": 158}
 
 # Fields of the country panel: output key -> (decimals, description)
 PANEL_FIELDS = {
@@ -111,6 +113,14 @@ def interpolate_short_gaps(values: list, max_gap: int = MAX_GAP) -> tuple[list, 
                 filled += 1
         i = j
     return out, filled
+
+
+def numeric_code(iso: str, region_row: dict, regions: dict) -> int | None:
+    """ISO 3166-1 numeric code (the id used by the map geometry), or None."""
+    if iso in NUMERIC_OVERRIDES:
+        return NUMERIC_OVERRIDES[iso]
+    raw = (regions.get(iso) or {}).get("country-code", "")
+    return int(raw) if raw.strip().isdigit() else None
 
 
 def read_csv(path: Path) -> list[dict]:
@@ -229,6 +239,7 @@ def build(raw_dir: Path, out_dir: Path) -> dict:
             "n": entity,
             "r": region_row["region"],
             "sr": region_row["sub-region"],
+            "id": numeric_code(iso, region_row, regions),
         }
 
     write_json(out_dir / "panel.json", {
@@ -379,7 +390,65 @@ def compute_insights(by_entity, value, panel, countries_meta, group_series, worl
         decouple[name] = {"peak_year": peak_y, "peak": peak_v, "latest": last_v,
                           "change_from_peak": (last_v - peak_v) / peak_v}
     ins["decoupling"] = decouple
+    ins["regions"] = region_insights(panel, countries_meta)
+    ins["distribution"] = distribution_insights(panel, countries_meta)
     return ins
+
+
+def _weighted_median(pairs: list[tuple[float, float]]) -> float | None:
+    """Median of values where each carries a weight (here: a country's population)."""
+    pairs = sorted(pairs)
+    total = sum(w for _, w in pairs)
+    if not total:
+        return None
+    running = 0.0
+    for v, w in pairs:
+        running += w
+        if running >= total / 2:
+            return v
+    return None
+
+
+def region_insights(panel: dict, countries_meta: dict) -> dict:
+    """Regional shares (of people and of CO2) in the first and last panel year."""
+    out: dict = {}
+    for label, i in (("first", 0), ("last", -1)):
+        co2: dict[str, float] = {}
+        pop: dict[str, float] = {}
+        for iso, cols in panel.items():
+            r = countries_meta[iso]["r"]
+            if cols["co2"][i] is not None and cols["pop"][i]:
+                co2[r] = co2.get(r, 0.0) + cols["co2"][i]
+                pop[r] = pop.get(r, 0.0) + cols["pop"][i]
+        t_co2, t_pop = sum(co2.values()), sum(pop.values())
+        out[label] = {
+            "co2_share": {r: v / t_co2 * 100 for r, v in co2.items()},
+            "pop_share": {r: v / t_pop * 100 for r, v in pop.items()},
+            "per_capita": {r: co2[r] * 1e6 / pop[r] for r in co2},
+        }
+    pc = out["last"]["per_capita"]
+    out["ratio_oceania_africa"] = pc["Oceania"] / pc["Africa"] if pc.get("Oceania") and pc.get("Africa") else None
+    return out
+
+
+def distribution_insights(panel: dict, countries_meta: dict) -> dict:
+    """Spread of per-person emissions across countries with at least one million people."""
+    out: dict = {}
+    for label, i in (("first", 0), ("last", -1)):
+        rows = [(cols["co2pc"][i], cols["pop"][i], iso) for iso, cols in panel.items()
+                if cols["co2pc"][i] and cols["pop"][i] and cols["pop"][i] >= 1_000_000]
+        values = sorted(v for v, _, _ in rows)
+        n = len(values)
+        median = (values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2) if n else None
+        top = sorted(rows, reverse=True)[:3]
+        out[label] = {
+            "n": n,
+            "median": median,
+            "people_median": _weighted_median([(v, p) for v, p, _ in rows]),
+            "top": [{"name": countries_meta[iso]["n"], "value": v} for v, _, iso in top],
+            "max_over_median": (top[0][0] / median) if top and median else None,
+        }
+    return out
 
 
 def main(argv=None) -> int:
