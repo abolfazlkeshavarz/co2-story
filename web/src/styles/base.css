@@ -1,8 +1,9 @@
 /* ---------------------------------------------------------------------------
    Design tokens + typography
    Typographic triangle (see docs/DESIGN.md):
-     1. Typeface   Fraunces (variable serif, display + numerals) paired with
-                   Inter (variable sans, text + UI + chart labels).
+     1. Typeface   Roboto Slab (slab serif, headings + big numerals) paired with
+                   Fira Sans (humanist sans, text + UI + chart labels), as the
+                   course style guide asks.
      2. Hierarchy  modular scale, ratio 1.25, fluid between 360px and 1200px.
      3. Rhythm     body 1.0625rem / 1.62, measure capped at 64ch, 8px spacing grid.
    Contrast (on --paper #f7f3ea): ink 15.9:1, ink-2 8.0:1, muted 5.9:1, accent 5.3:1.
@@ -30,8 +31,8 @@
   --c-uk: #b08900;
   --c-rest: #b9b2a3;
 
-  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
-  --font-text: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Roboto Slab Variable", "Roboto Slab", Rockwell, Georgia, serif;
+  --font-text: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* modular scale 1.25, fluid */
   --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.85rem);

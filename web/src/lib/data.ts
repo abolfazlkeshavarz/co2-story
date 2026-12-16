@@ -25,7 +25,7 @@ export interface World { unit: string; rows: WorldRow[]; }
 export interface GroupSeries { key: string; name: string; annual: number[]; cumulative: number[]; }
 export interface Groups { unit: string; years: number[]; series: GroupSeries[]; }
 export type FieldKey = "pop" | "co2pc" | "gdppc" | "conspc" | "co2" | "cons";
-export interface CountryMeta { n: string; r: string; sr: string; }
+export interface CountryMeta { n: string; r: string; sr: string; id: number | null; }
 export interface Panel {
   years: number[];
   fields: Record<FieldKey, string>;
