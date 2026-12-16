@@ -108,7 +108,7 @@ export function mountGlobalLine(root: HTMLElement, rows: WorldRow[], insights: I
     });
     events.forEach((ev, i) => {
       const my = stripY + rowOf[i] * 24;
-      const mk = g.append("g").attr("transform", `translate(${x(ev.year)},${my})`).style("cursor", "pointer");
+      const mk = g.append("g").attr("transform", `translate(${x(ev.year)},${my})`).classed("clickable", true);
       g.append("line").attr("x1", x(ev.year)).attr("x2", x(ev.year)).attr("y1", y((rows[ev.year - years[0]].fossil ?? 0) / 1000)).attr("y2", my - 9)
         .attr("stroke", "#5c564a").attr("stroke-width", 1).attr("stroke-dasharray", "2 3").attr("opacity", 0.7);
       mk.append("circle").attr("r", 10).attr("fill", INK);
@@ -120,7 +120,7 @@ export function mountGlobalLine(root: HTMLElement, rows: WorldRow[], insights: I
     });
 
     // scrubber
-    const cursor = g.append("g").attr("pointer-events", "none").style("display", "none");
+    const cursor = g.append("g").attr("pointer-events", "none").classed("is-hidden", true);
     cursor.append("line").attr("y1", 0).attr("y2", ih).attr("stroke", INK).attr("stroke-width", 1);
     const dotF = cursor.append("circle").attr("r", 5).attr("fill", INK).attr("stroke", "#fff").attr("stroke-width", 2);
     const dotL = cursor.append("circle").attr("r", 5).attr("fill", ACCENT).attr("stroke", "#fff").attr("stroke-width", 2);
@@ -129,7 +129,7 @@ export function mountGlobalLine(root: HTMLElement, rows: WorldRow[], insights: I
       svg: svg.node() as SVGSVGElement, x, years, marginLeft: m.left,
       onIndex: (i, pos) => {
         const r = rows[i];
-        cursor.style("display", null);
+        cursor.classed("is-hidden", false);
         cursor.select("line").attr("x1", x(r.year)).attr("x2", x(r.year));
         dotF.attr("cx", x(r.year)).attr("cy", y((r.fossil ?? 0) / 1000));
         dotL.attr("cx", x(r.year)).attr("cy", y((r.luc ?? 0) / 1000)).attr("display", showLuc && r.luc != null ? null : "none");
@@ -141,7 +141,7 @@ export function mountGlobalLine(root: HTMLElement, rows: WorldRow[], insights: I
         if (prev && r.fossil) body += `<tr><td>vs. previous year</td><td>${(r.fossil / prev - 1 >= 0 ? "+" : "")}${fmtPct((r.fossil / prev - 1) * 100)}</td></tr>`;
         showTip(body + "</table>", pos?.clientX ?? 0, pos?.clientY ?? 0);
       },
-      onLeave: () => { cursor.style("display", "none"); hideTip(); },
+      onLeave: () => { cursor.classed("is-hidden", true); hideTip(); },
     });
   }
 

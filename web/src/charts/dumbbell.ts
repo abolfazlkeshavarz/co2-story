@@ -90,8 +90,7 @@ export function mountDumbbell(root: HTMLElement, panel: Panel, meta: Meta): void
     g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(axisBottom(x).ticks(narrow ? 4 : 6).tickSizeOuter(0));
     g.append("text").attr("class", "axis-title").attr("x", 0).attr("y", -12)
       .text(unit === "pc" ? "t CO₂ per person per year →" : "Mt CO₂ per year (million tonnes) →");
-    g.append("g").attr("class", "axis").call(axisLeft(y).tickFormat((iso) => (narrow ? shortName(panel.countries[String(iso)].n) : panel.countries[String(iso)].n)).tickSize(0)).select(".domain").remove();
-    g.selectAll(".axis text").style("fill", "#1b1a17");
+    g.append("g").attr("class", "axis axis-names").call(axisLeft(y).tickFormat((iso) => (narrow ? shortName(panel.countries[String(iso)].n) : panel.countries[String(iso)].n)).tickSize(0)).select(".domain").remove();
 
     const row = g.selectAll("g.row").data(list).join("g").attr("class", "row").attr("transform", (d) => `translate(0,${(y(d.iso) ?? 0) + y.bandwidth() / 2})`);
     row.append("line").attr("x1", (d) => x(d.prod)).attr("x2", (d) => x(d.cons)).attr("stroke", (d) => (d.cons >= d.prod ? ACCENT : TEAL)).attr("stroke-width", 4).attr("stroke-linecap", "round").attr("opacity", 0.85);

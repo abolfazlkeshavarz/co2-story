@@ -140,8 +140,8 @@ export function mountScatter(root: HTMLElement, panel: Panel, meta: Meta): void 
         const gx = d.gdppc[idx(yy)], cy = d.co2pc[idx(yy)];
         if (gx != null && cy != null && gx > 0) tp.push([x(gx), y(Math.min(cy, Y_CAP))]);
       }
-      trail.attr("d", line()(tp) ?? "").style("display", null);
-    } else trail.style("display", "none");
+      trail.attr("d", line()(tp) ?? "").classed("is-hidden", false);
+    } else trail.classed("is-hidden", true);
 
     const dur = animate && !prefersReducedMotion() ? 300 : 0;
     g.select(".dots").selectAll<SVGCircleElement, Pt>("circle.dot")

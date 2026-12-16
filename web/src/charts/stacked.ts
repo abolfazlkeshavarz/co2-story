@@ -104,12 +104,12 @@ export function mountStacked(root: HTMLElement, groups: Groups, insights: Insigh
         .text(`${ov}: China passes the US`);
     }
 
-    const cursor = g.append("g").attr("pointer-events", "none").style("display", "none");
+    const cursor = g.append("g").attr("pointer-events", "none").classed("is-hidden", true);
     cursor.append("line").attr("y1", 0).attr("y2", ih).attr("stroke", "#1b1a17");
     attachScrub({
       svg: svg.node() as SVGSVGElement, x, years, marginLeft: m.left,
       onIndex: (i, pos) => {
-        cursor.style("display", null);
+        cursor.classed("is-hidden", false);
         cursor.select("line").attr("x1", x(years[i])).attr("x2", x(years[i]));
         const total = keys.reduce((sum, k) => sum + records[i][k], 0);
         const rowsHtml = [...order].reverse().map((s) => {
@@ -119,7 +119,7 @@ export function mountStacked(root: HTMLElement, groups: Groups, insights: Insigh
         showTip(`<div class="tt-title num">${years[i]} · ${mode === "annual" ? "annual" : "running total"}</div><table>${rowsHtml}<tr><td><b>World</b></td><td><b>${fmtGt(total)} Gt</b></td></tr></table>`, pos?.clientX ?? 0, pos?.clientY ?? 0);
         status.textContent = `${years[i]}: world ${fmtGt(total)} Gt CO₂ (${mode === "annual" ? "that year" : "since the record began"}).`;
       },
-      onLeave: () => { cursor.style("display", "none"); hideTip(); },
+      onLeave: () => { cursor.classed("is-hidden", true); hideTip(); },
     });
   }
 

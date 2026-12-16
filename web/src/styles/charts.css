@@ -83,3 +83,107 @@ input[type="range"] { accent-color: var(--accent); min-height: 44px; flex: 1 1 1
 .release-list li { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--rule); padding: 0.8rem 0; font-size: var(--step--1); }
 .badge { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--teal); color: #fff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
 progress { width: 100%; max-width: 36rem; height: 0.6rem; accent-color: var(--accent); }
+
+/* ---------- region colours as classes (SVG fills and legend swatches) ---------- */
+:root {
+  --r-Africa: #e69f00;
+  --r-Americas: #0072b2;
+  --r-Asia: #d55e00;
+  --r-Europe: #7a5195;
+  --r-Oceania: #009e73;
+}
+.chart .r-Africa { fill: var(--r-Africa); }
+.chart .r-Americas { fill: var(--r-Americas); }
+.chart .r-Asia { fill: var(--r-Asia); }
+.chart .r-Europe { fill: var(--r-Europe); }
+.chart .r-Oceania { fill: var(--r-Oceania); }
+.legend .key.r-Africa-bg { background: var(--r-Africa); }
+.legend .key.r-Americas-bg { background: var(--r-Americas); }
+.legend .key.r-Asia-bg { background: var(--r-Asia); }
+.legend .key.r-Europe-bg { background: var(--r-Europe); }
+.legend .key.r-Oceania-bg { background: var(--r-Oceania); }
+
+/* ---------- new chart marks (phases 6 to 8) ---------- */
+.chart svg.globe { touch-action: none; cursor: grab; }
+.chart .bar { shape-rendering: crispEdges; }
+.chart .bar:hover, .chart .seg:hover, .chart .sq:hover, .chart .country:hover { stroke: var(--ink); stroke-width: 1.5; }
+.chart .bar-value { font-size: 11px; fill: var(--ink-2); font-weight: 600; }
+.chart .row-label { fill: var(--ink); font-size: 12px; font-weight: 550; }
+.chart .row-sub { fill: var(--muted); font-size: 11px; }
+.chart .cell { shape-rendering: crispEdges; }
+.chart .cell.nodata, .chart .legend-class.nodata { fill: #d8d2c3; }
+.chart .legend-label { fill: var(--muted); font-size: 11px; }
+.chart .seg { stroke: var(--card); stroke-width: 1; }
+.chart .seg-label, .chart .pack-label { fill: #fff; font-size: 12px; font-weight: 700; stroke: rgb(0 0 0 / 0.55); stroke-width: 3px; paint-order: stroke; pointer-events: none; }
+.chart .pack-label { font-size: 11px; }
+.chart .sq { stroke: none; }
+.chart .waffle-title { fill: var(--ink); font-family: var(--font-display); font-size: 15px; font-weight: 650; }
+.chart .region-ring { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; }
+.chart .country.r-Africa, .chart .country.r-Americas, .chart .country.r-Asia, .chart .country.r-Europe, .chart .country.r-Oceania { fill-opacity: 0.88; stroke: var(--card); stroke-width: 0.6; }
+.chart .whisker { stroke: var(--ink-2); stroke-width: 1.5; }
+.chart .box { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; fill-opacity: 0.85; }
+.chart .median { stroke: var(--ink); stroke-width: 3; }
+.chart .pt { fill-opacity: 0.62; stroke: rgb(27 26 23 / 0.5); stroke-width: 0.6; }
+.chart .pt:hover { fill-opacity: 1; stroke-width: 1.5; }
+.chart .peak-label { fill: var(--ink-2); font-size: 11px; }
+.chart .ridge-line { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.chart .ridge-median { stroke: var(--ink); stroke-width: 2; }
+.chart .sphere { fill: #e6eef0; }
+.chart .graticule { fill: none; stroke: #c3cfd2; stroke-width: 0.5; }
+.chart .sphere-edge { fill: none; stroke: var(--ink-2); stroke-width: 1; pointer-events: none; }
+.chart .country { stroke: var(--card); stroke-width: 0.4; }
+.chart .country.nodata { fill: url(#nodata-hatch); }
+.chart .hatch-bg { fill: #efe9db; }
+.chart .hatch-line { stroke: #b9b2a3; stroke-width: 2; }
+.legend .key.swatch-bar { width: 1rem; height: 1rem; border-radius: 3px; }
+
+/* ---------- phase 1 redraw ---------- */
+.chart .flat-fill-fast { fill: #d55e00; fill-opacity: 0.18; }
+.chart .flat-fill-slow { fill: #0072b2; fill-opacity: 0.18; }
+.chart .flat-line-fast { fill: none; stroke: #d55e00; stroke-width: 3; }
+.chart .flat-line-slow { fill: none; stroke: #0072b2; stroke-width: 3; stroke-dasharray: 8 5; }
+.chart .capacity-line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.chart .annot-text { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.chart .annot-text.fast { fill: #8f3f00; }
+.chart .annot-text.slow { fill: #004f7c; }
+
+/* ---------- phase 3 cases ---------- */
+.chart .slice { stroke: var(--card); stroke-width: 1.5; }
+.chart .slice-label { fill: #fff; font-size: 11px; font-weight: 700; stroke: rgb(0 0 0 / 0.55); stroke-width: 2.5px; paint-order: stroke; pointer-events: none; }
+.chart .p3-bar { shape-rendering: crispEdges; }
+.chart .stem { stroke: var(--ink-2); stroke-width: 1.5; }
+.chart .lolli { stroke: var(--card); stroke-width: 1; }
+.chart .p3-area { fill: var(--teal); fill-opacity: 0.28; }
+.chart .p3-line { fill: none; stroke: var(--teal); stroke-width: 2.5; }
+.chart .p3-dot { fill: var(--accent); }
+.chart .warn-text { fill: var(--accent); font-size: 12px; font-weight: 700; }
+
+/* ---------- phase 2 demos ---------- */
+.chart .locus { fill: #f1ecdf; stroke: var(--ink); stroke-width: 1.5; }
+.chart .tri { fill: none; stroke-width: 2; }
+.chart .tri.srgb { stroke: var(--accent); }
+.chart .tri.p3 { stroke: var(--teal); stroke-dasharray: 6 4; }
+.chart .tri-label { fill: var(--accent); font-size: 12px; font-weight: 700; }
+.chart .tri-label.p3 { fill: var(--teal); }
+.chart .wl-dot { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+.chart .wl-dot.out { fill: var(--accent); }
+.chart .bg-dark { fill: #202020; }
+.chart .bg-light { fill: #e8e8e8; }
+.chart .grey-sq { stroke: none; }
+.chart .legend-ramp { stroke: none; }
+.chart .shape { cursor: pointer; }
+.chart .shape.red { fill: #d33a2c; }
+.chart .shape.blue { fill: #2f6fb3; }
+.chart .ov-dot.g0 { fill: #0072b2; }
+.chart .ov-dot.g1 { fill: #d55e00; }
+.chart .ov-dot.g2 { fill: #444; }
+.chart .flash { fill: var(--paper-2); }
+.chart .fbar { fill: var(--teal); }
+.chart .fbar.diff { fill: var(--accent); }
+
+/* ---------- state classes (replace inline style toggles on SVG) ---------- */
+.chart .is-hidden { display: none; }
+.chart .clickable { cursor: pointer; }
+.chart .axis-names text { fill: var(--ink); }
+.method .eyebrow { color: #d9d1c0; }
+.method-link { margin-top: 2rem; }

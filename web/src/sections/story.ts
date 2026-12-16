@@ -7,9 +7,27 @@ import { mountStacked } from "../charts/stacked";
 import { mountScatter } from "../charts/scatter";
 import { mountDumbbell } from "../charts/dumbbell";
 import { mountTrajectories } from "../charts/trajectories";
+import { mountGroupedBar } from "../charts/groupedBar";
+import { mountHeatmap } from "../charts/heatmap";
+import { mountShareBars } from "../charts/shareBars";
+import { mountWaffle } from "../charts/waffle";
+import { mountPacking } from "../charts/packing";
+import { mountBoxplot } from "../charts/boxplot";
+import { mountRidgeline } from "../charts/ridgeline";
+import { mountChoropleth } from "../charts/choropleth";
 
-interface Chapter {
+/** One extra figure inside a chapter (a chapter has a main figure plus any number of these). */
+export interface FigureSpec {
+  title: string;
+  sub: string;
+  caption: string;
+  mount: (slot: HTMLElement, insights: Insights, meta: Meta) => Promise<void>;
+}
+
+export interface Chapter {
   id: string;
+  /** Course phase in which this chapter first appears (6 = comparing categories, 7 = time and distribution, 8 = maps). */
+  phase: number;
   num: string;
   title: string;
   lede: string;
@@ -18,13 +36,14 @@ interface Chapter {
   caption: string;
   takeaway: string;
   mount: (slot: HTMLElement, insights: Insights, meta: Meta) => Promise<void>;
+  more?: FigureSpec[];
 }
 
 const b = (path: string, fmt?: string, fallback = "…") => `<span class="num" data-bind="${path}"${fmt ? ` data-fmt="${fmt}"` : ""}>${fallback}</span>`;
 
-const CHAPTERS: Chapter[] = [
+export const CHAPTERS: Chapter[] = [
   {
-    id: "climb", num: "Chapter 1 · The problem",
+    id: "climb", phase: 7, num: "Chapter 1 · The problem",
     title: "A hockey stick, drawn by industry",
     lede: `In 1850 the world released about ${b("world.fossil_start", "gt", "0.2")} billion tonnes of CO₂ from fossil fuels and cement. In ${b("last_year", "year", "2024")} it released ${b("world.fossil_end", "gt")}. Move across the chart to read any year.`,
     figureTitle: "Global CO₂ emissions per year",
@@ -34,7 +53,7 @@ const CHAPTERS: Chapter[] = [
     mount: async (slot) => { const w = await loadJson<World>("world"); const i = await loadJson<Insights>("insights"); mountGlobalLine(slot, w.rows, i); },
   },
   {
-    id: "stock", num: "Chapter 2 · Evidence: the stock",
+    id: "stock", phase: 7, num: "Chapter 2 · Evidence: the stock",
     title: "Who built the stock?",
     lede: "Warming follows the CO₂ that has accumulated in the atmosphere, not any single year’s flow. Switch between the yearly flow and the running total to see how differently they rank the big emitters.",
     figureTitle: "CO₂ emissions by country, 1850 onward",
@@ -44,7 +63,7 @@ const CHAPTERS: Chapter[] = [
     mount: async (slot) => { const g = await loadJson<Groups>("groups"); const i = await loadJson<Insights>("insights"); mountStacked(slot, g, i); },
   },
   {
-    id: "footprints", num: "Chapter 3 · Evidence: the people",
+    id: "footprints", phase: 7, num: "Chapter 3 · Evidence: the people",
     title: "Same planet, very different footprints",
     lede: "Totals hide how much each person emits. Press play to watch every country move across three decades of growth: richer usually means more CO₂ per person, but the link is loose.",
     figureTitle: "CO₂ per person against income, 1990 to 2022",
@@ -54,7 +73,7 @@ const CHAPTERS: Chapter[] = [
     mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountScatter(slot, p, meta); },
   },
   {
-    id: "consumption", num: "Chapter 4 · Insight: whose footprint?",
+    id: "consumption", phase: 6, num: "Chapter 4 · Insight: whose footprint?",
     title: "Emitted here, consumed there",
     lede: "Standard accounts count CO₂ where it is released. Consumption-based accounts count it where the goods are used. The distance between the two dots is the emissions a country imports or exports through trade.",
     figureTitle: "Production versus consumption emissions",
@@ -64,7 +83,7 @@ const CHAPTERS: Chapter[] = [
     mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountDumbbell(slot, p, meta); },
   },
   {
-    id: "curve", num: "Chapter 5 · Insight: is it bending?",
+    id: "curve", phase: 7, num: "Chapter 5 · Insight: is it bending?",
     title: "Some curves have turned",
     lede: "Per-person emissions tell whether growth and carbon can be separated. Compare the countries below, or add any other from the list, to see who peaked and who is still climbing.",
     figureTitle: "CO₂ per person since 1950",
@@ -73,32 +92,106 @@ const CHAPTERS: Chapter[] = [
     takeaway: `The United Kingdom is down ${b("decoupling.United Kingdom.change_from_peak", "frac")} from its ${b("decoupling.United Kingdom.peak_year", "year", "1971")} peak, Germany ${b("decoupling.Germany.change_from_peak", "frac")} from ${b("decoupling.Germany.peak_year", "year", "1979")}, the US ${b("decoupling.United States.change_from_peak", "frac")}. China (${b("decoupling.China.latest", "num1")} t) now emits more per person than Germany, while India’s ${b("decoupling.India.latest", "num1")} t is less than half the world’s ${b("world.per_capita_end", "num1")} t.`,
     mount: async (slot) => { const t = await loadJson<Trajectories>("trajectories"); const p = await loadJson<Panel>("panel"); mountTrajectories(slot, t, p); },
   },
+  {
+    id: "regions", phase: 6, num: "Chapter 6 · Comparing categories",
+    title: "Five regions, five different ledgers",
+    lede: "The same emissions data can be cut by category in many ways, and each chart type answers a slightly different question. Below, the five world regions (and their UN sub-regions) are compared with a grouped bar, a heatmap, a 100% stacked bar, a waffle chart and a circle packing.",
+    figureTitle: "Grouped bars: CO₂ per person by region",
+    figureSub: "Each group is a region. Switch between production versus consumption, and four moments in time.",
+    caption: "Source: Global Carbon Budget via Our World in Data; regions from UN M49. Per-person values are a region’s total emissions divided by the population of the countries that have data, not an average of country averages.",
+    takeaway: `Asia now holds ${b("regions.last.pop_share.Asia", "num1")}% of the world’s people and releases ${b("regions.last.co2_share.Asia", "num1")}% of its CO₂, while Africa holds ${b("regions.last.pop_share.Africa", "num1")}% of the people but only ${b("regions.last.co2_share.Africa", "num1")}% of the CO₂. Per person, Oceania (${b("regions.last.per_capita.Oceania", "num1")} t) emits about ${b("regions.ratio_oceania_africa", "sig2")} times as much as Africa (${b("regions.last.per_capita.Africa", "num1")} t). Which chart you use decides which of these facts is easiest to see.`,
+    mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountGroupedBar(slot, p, meta); },
+    more: [
+      {
+        title: "Heatmap: sub-regions by year",
+        sub: "Each row is a UN sub-region, each column a year; darker means more CO₂ per person (or more in total).",
+        caption: "Source: as above. Sub-region values are total emissions divided by population of countries with data. A sequential single-hue palette is used so that darker always means more; the scale is square-root so small values stay visible.",
+        mount: async (slot) => { const p = await loadJson<Panel>("panel"); mountHeatmap(slot, p); },
+      },
+      {
+        title: "100% stacked bars: who holds what share of the world",
+        sub: "Every bar is 100% of the world; segments are regions.",
+        caption: "Source: as above. Shares are computed from the countries in the dataset; they are shares of the whole, so they hide whether the whole itself grew.",
+        mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountShareBars(slot, p, meta); },
+      },
+      {
+        title: "Waffle: 100 squares of people against 100 squares of CO₂",
+        sub: "One square is 1% of the world. Compare how many squares each region gets in each grid.",
+        caption: "Source: as above. Squares are rounded to whole percentages so each grid has exactly 100; regions under 0.5% may not get a square.",
+        mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountWaffle(slot, p, meta); },
+      },
+      {
+        title: "Circle packing: every country inside its region",
+        sub: "Circle area is proportional to CO₂ emitted (or population). Countries are nested in their region.",
+        caption: "Source: as above. Area is hard to compare precisely, so use this chart to see structure (a few giants and many small countries), not to read exact values.",
+        mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountPacking(slot, p, meta); },
+      },
+    ],
+  },
+  {
+    id: "spread", phase: 7, num: "Chapter 7 · Distribution",
+    title: "The average hides the spread",
+    lede: "Every chart so far summarises countries by a total or an average. A distribution shows the whole crowd: where most countries sit, how far the extremes are, and how that has shifted over time.",
+    figureTitle: "Box plot with every country as a dot",
+    figureSub: "CO₂ per person by region. The box is the middle half of countries; the thick line is the median.",
+    caption: "Source: Global Carbon Budget via Our World in Data. Each country counts once. Small states with very high per-person values (oil exporters, islands) stretch the right-hand end; the logarithmic axis makes the bulk easier to read.",
+    takeaway: `In ${b("last_year", "year", "2024")} the typical country (median of ${b("distribution.last.n", "int")} with over a million people) emitted ${b("distribution.last.median", "num1")} t per person, while ${b("distribution.last.top.0.name")} reached ${b("distribution.last.top.0.value", "num1")} t: ${b("distribution.last.max_over_median", "sig2")} times the median. Weighted by people instead of countries, the typical person sits at ${b("distribution.last.people_median", "num1")} t.`,
+    mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountBoxplot(slot, p, meta); },
+    more: [
+      {
+        title: "Ridgeline: the distribution, year after year",
+        sub: "One density curve per two years, from the earliest to the latest. Lower ridges are later.",
+        caption: "Source: as above. Curves are kernel-density estimates on a logarithmic axis (Gaussian kernel, bandwidth 0.13 in log₁₀ units) for countries with at least 1 million people. Smoothing can suggest more precision than the data has.",
+        mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountRidgeline(slot, p, meta); },
+      },
+    ],
+  },
+  {
+    id: "map", phase: 8, num: "Chapter 8 · Where",
+    title: "Put it on the map",
+    lede: "A map is the right chart when location is the question. It also carries a trap: big countries get more ink than they deserve. Colour the world by what a country emits, by what it consumes, or by the gap between the two, and try different projections.",
+    figureTitle: "CO₂ per person, by country",
+    figureSub: "Choose what the colour shows, the year and the map projection. Hover or tap a country for its value.",
+    caption: "Source: Global Carbon Budget via Our World in Data; country shapes from Natural Earth (1:110m) via the world-atlas package; the data is joined on the ISO 3166-1 numeric code. At this resolution the smallest states and islands are not drawn. Hatched countries have no data for the chosen measure.",
+    takeaway: `The highest per-person emitters are not the countries with the most total CO₂: in ${b("last_year", "year", "2024")} the top three (${b("distribution.last.top.0.name")}, ${b("distribution.last.top.1.name")} and ${b("distribution.last.top.2.name")}) are small, rich, fossil-fuel exporters, too small to show as more than a speck at world scale (the line below the map names them). Switch to <em>Imported − exported</em> to see Europe and East Asia import emissions and resource exporters send them out.`,
+    mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); await mountChoropleth(slot, p, meta); },
+  },
 ];
 
-export async function renderStory(root: HTMLElement, insights: Insights, meta: Meta): Promise<void> {
-  CHAPTERS.forEach((c) => {
+export interface RenderOptions { idPrefix?: string; markNew?: number; }
+
+/** Build one chapter section and start its charts when it scrolls into view. */
+export function renderChapter(c: Chapter, insights: Insights, meta: Meta, opts: RenderOptions = {}): HTMLElement {
+  const pre = opts.idPrefix ?? "";
+  const figures: FigureSpec[] = [{ title: c.figureTitle, sub: c.figureSub, caption: c.caption, mount: c.mount }, ...(c.more ?? [])];
+  const section = h("section", { class: "chapter", id: `${pre}${c.id}`, "aria-labelledby": `${pre}${c.id}-title` });
+  const head = h("header", { class: "chapter-head" },
+    h("span", { class: "chapter-num" }, c.num),
+    h("h2", { id: `${pre}${c.id}-title` }, c.title));
+  if (opts.markNew !== undefined && c.phase === opts.markNew) head.prepend(h("span", { class: "badge new-badge" }, `New in phase ${c.phase}`));
+  const wrap = h("div", { class: "wrap" }, head, paragraph("lede", c.lede));
+  for (const f of figures) {
     const slot = h("div", { class: "chart-slot loading" });
-    const section = h("section", { class: "chapter", id: c.id, "aria-labelledby": `${c.id}-title` },
-      h("div", { class: "wrap" },
-        h("header", { class: "chapter-head" },
-          h("span", { class: "chapter-num" }, c.num),
-          h("h2", { id: `${c.id}-title` }, c.title)),
-        paragraph("lede", c.lede),
-        h("figure", { class: "figure", style: "margin-inline:0" },
-          h("h3", { class: "figure-title" }, c.figureTitle),
-          paragraph("figure-sub", c.figureSub),
-          slot,
-          (() => { const cap = h("figcaption", { class: "figcap" }); cap.innerHTML = c.caption; return cap; })()),
-        (() => { const t = h("aside", { class: "takeaway" }, h("h3", {}, "Takeaway")); const p = h("p"); p.innerHTML = c.takeaway; t.append(p); return t; })(),
-      ));
-    root.append(section);
+    const cap = h("figcaption", { class: "figcap" });
+    cap.innerHTML = f.caption;
+    wrap.append(h("figure", { class: "figure" }, h("h3", { class: "figure-title" }, f.title), paragraph("figure-sub", f.sub), slot, cap));
     whenVisible(slot, () => {
-      c.mount(slot, insights, meta)
+      f.mount(slot, insights, meta)
         .then(() => slot.classList.remove("loading"))
         .catch((err: Error) => { slot.classList.remove("loading"); slot.replaceChildren(h("p", { class: "chart-error" }, `This chart could not be drawn: ${err.message}`)); });
     });
-  });
+  }
+  const t = h("aside", { class: "takeaway" }, h("h3", {}, "Takeaway"));
+  const tp = h("p");
+  tp.innerHTML = c.takeaway;
+  t.append(tp);
+  wrap.append(t);
+  section.append(wrap);
+  return section;
+}
 
+export async function renderStory(root: HTMLElement, insights: Insights, meta: Meta): Promise<void> {
+  CHAPTERS.forEach((c) => root.append(renderChapter(c, insights, meta)));
   root.append(closing());
   bindInsights(root, insights, { last_year: meta.last_year });
 }
@@ -113,12 +206,14 @@ function closing(): HTMLElement {
   const s = h("section", { class: "chapter", id: "conclusion", "aria-labelledby": "conclusion-title" });
   s.innerHTML = `
     <div class="wrap">
-      <header class="chapter-head"><span class="chapter-num">Chapter 6 · The takeaway</span><h2 id="conclusion-title">One atmosphere, three ledgers</h2></header>
+      <header class="chapter-head"><span class="chapter-num">Chapter 9 · The takeaway</span><h2 id="conclusion-title">One atmosphere, three ledgers</h2></header>
       <p class="lede">Which ledger you read decides who looks responsible.</p>
-      <ul class="takeaway-list" style="max-width:var(--measure);padding-left:1.2rem">
+      <ul class="takeaway-list">
         <li><strong>The stock</strong> (Chapters 1 and 2) shows a history written mostly by early industrialisers.</li>
         <li><strong>The flow and the person</strong> (Chapter 3) shows that today’s largest total and the largest footprint per person are different countries.</li>
         <li><strong>The consumer</strong> (Chapter 4) shows that part of every rich country’s footprint sits in someone else’s factories.</li>
+        <li><strong>The categories</strong> (Chapter 6) show that regions with the same share of people can hold very different shares of the carbon.</li>
+        <li><strong>The spread and the place</strong> (Chapters 7 and 8) show that behind every average is a wide distribution, and that where a country sits on the map is not why it emits.</li>
       </ul>
       <p>None of the three is “the” right count. A fair debate needs all of them on the table, and the limits of each stated openly, which is what the methodology below tries to do.</p>
       <p><a class="cta" href="#methodology">Read how the data was handled <span aria-hidden="true">↓</span></a></p>

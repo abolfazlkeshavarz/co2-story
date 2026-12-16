@@ -20,7 +20,7 @@ export function renderMethodology(el: HTMLElement, meta: Meta): void {
 
   el.innerHTML = `
   <div class="wrap">
-    <p class="eyebrow" style="color:#d9d1c0">Methodological transparency</p>
+    <p class="eyebrow">Methodological transparency</p>
     <h2 id="method-title">Methodology</h2>
     <p class="lede">Everything on this page is produced by a short, re-runnable pipeline. This section says where the data comes from, what was changed, how it became the charts, and where it can mislead.</p>
 
@@ -32,6 +32,7 @@ export function renderMethodology(el: HTMLElement, meta: Meta): void {
           <thead><tr><th scope="col">Dataset</th><th scope="col">Licence</th><th scope="col" class="n">Retrieved</th><th scope="col">SHA-256</th></tr></thead>
           <tbody>${sourceRows}</tbody>
         </table></div>
+        <p class="small"><strong>Map shapes:</strong> Natural Earth 1:110m country polygons from the <a href="https://github.com/topojson/world-atlas" rel="noopener">world-atlas</a> package (public domain), joined to the data by the ISO 3166-1 numeric code.</p>
         <p class="small">Units: CO₂ in million tonnes (Mt) or gigatonnes (Gt = 1,000 Mt); per-person values in tonnes of CO₂; GDP in international dollars at 2011 prices. Raw files are not stored in the repository: <code>preprocessing/fetch_data.py</code> downloads them and checks them against <code>data/raw/SOURCES.json</code>.</p>
       </div>
 
@@ -78,11 +79,14 @@ export function renderMethodology(el: HTMLElement, meta: Meta): void {
           <li><strong>Only CO₂.</strong> Methane, nitrous oxide and other greenhouse gases are out of scope, which understates agriculture-heavy economies.</li>
           <li><strong>Averages hide inequality.</strong> A per-person figure says nothing about the spread within a country; richer households everywhere emit more.</li>
           <li><strong>Present-day borders and my selection.</strong> Historic emissions are attributed to today’s countries, and I chose which seven countries to show individually in Chapter 2. A different selection would tell a slightly different story.</li>
+          <li><strong>Grouping hides detail.</strong> Regions and sub-regions in Chapter 6 are UN M49 groups: a regional figure is total emissions over total population of the countries with data, so it is dominated by the largest country in the group (China in Eastern Asia, the US in Northern America).</li>
+          <li><strong>Smoothed and summarised views.</strong> The ridgeline curves in Chapter 7 are kernel-density estimates (Gaussian kernel, bandwidth 0.13 in log₁₀ units) of countries with at least a million people, so they are estimates of a shape, not counts. Box plots count each country once, whatever its population.</li>
+          <li><strong>Maps favour large areas.</strong> A choropleth gives the most ink to the biggest countries and the 1:110m geometry omits the smallest states and islands, which include several of the highest per-person emitters; the projection changes how big regions look (compare Mercator with Equal Earth).</li>
           <li><strong>Correlation, not causation.</strong> Chapter 3 shows association between income and emissions; it does not show that growth causes emissions or that decoupling is easy.</li>
           <li><strong>Context markers in Chapter 1</strong> (events such as the Paris Agreement) are editorial annotations, not data.</li>
         </ul>
       </div>
     </div>
-    ${REPO_URL ? `<p style="margin-top:2rem">Code, data pipeline and tests: <a href="${esc(REPO_URL)}" rel="noopener">${esc(REPO_URL.replace(/^https?:\/\//, ""))}</a>.</p>` : ""}
+    ${REPO_URL ? `<p class="method-link">Code, data pipeline and tests: <a href="${esc(REPO_URL)}" rel="noopener">${esc(REPO_URL.replace(/^https?:\/\//, ""))}</a>.</p>` : ""}
   </div>`;
 }

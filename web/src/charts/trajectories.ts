@@ -81,22 +81,22 @@ export function mountTrajectories(root: HTMLElement, traj: Trajectories, panel: 
       }).sort((a, b) => a.y - b.y);
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
       g.selectAll("text.end").data(ends).join("text").attr("class", "end label-strong").attr("x", iw + 8).attr("y", (d) => d.y).attr("dominant-baseline", "central")
-        .attr("fill", (d) => (d.id === "WORLD" ? INK : colorOf(d.id))).style("fill", (d) => (d.id === "WORLD" ? INK : colorOf(d.id)))
+        .attr("fill", (d) => (d.id === "WORLD" ? INK : colorOf(d.id)))
         .text((d) => `${nameOf(d.id)} ${d.v != null ? fmtNum(d.v, 1) : ""}`);
     }
 
-    const cursor = g.append("g").attr("pointer-events", "none").style("display", "none");
+    const cursor = g.append("g").attr("pointer-events", "none").classed("is-hidden", true);
     cursor.append("line").attr("y1", 0).attr("y2", ih).attr("stroke", INK);
     attachScrub({
       svg: svg.node() as SVGSVGElement, x, years, marginLeft: m.left,
       onIndex: (i, pos) => {
-        cursor.style("display", null);
+        cursor.classed("is-hidden", false);
         cursor.select("line").attr("x1", x(years[i])).attr("x2", x(years[i]));
         const rowsHtml = [...ids].map((id) => ({ id, v: traj.series[id][i] })).sort((a, b) => (b.v ?? -1) - (a.v ?? -1))
           .map(({ id, v }) => `<tr><td><span class="sw" style="--c:${id === "WORLD" ? INK : colorOf(id)}"></span>${nameOf(id)}</td><td>${v != null ? fmtNum(v, 1) + " t" : "no data"}</td></tr>`).join("");
         showTip(`<div class="tt-title num">${years[i]}</div><table>${rowsHtml}</table>`, pos?.clientX ?? 0, pos?.clientY ?? 0);
       },
-      onLeave: () => { cursor.style("display", "none"); hideTip(); },
+      onLeave: () => { cursor.classed("is-hidden", true); hideTip(); },
     });
     const missing = chosen.filter((id) => traj.series[id].some((v) => v == null));
     status.textContent = missing.length ? `Gaps in a line mean no data was published for that year (${missing.map(nameOf).join(", ")}).` : "";
