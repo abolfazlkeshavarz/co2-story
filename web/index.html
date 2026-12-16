@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Carbon Ledger — who emitted, who emits, who consumes</title>
+  <meta name="description" content="An interactive data story on CO₂ emissions since 1850: who built the stock in the atmosphere, who emits now, and whose consumption lies behind it." />
+  <meta name="theme-color" content="#f7f3ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1a17'/%3E%3Cpath d='M5 24 L12 15 L18 19 L27 7' fill='none' stroke='%23e8743b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta property="og:title" content="The Carbon Ledger" />
+  <meta property="og:description" content="Who emitted, who emits, who consumes: CO₂ since 1850 in five interactive charts." />
+  <meta property="og:type" content="website" />
+</head>
+<body>
+  <a class="skip-link" href="#story">Skip to the story</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="The Carbon Ledger, back to top">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M5 24 L12 15 L18 19 L27 7" fill="none" stroke="#e8743b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>The Carbon Ledger</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#story">Story</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#team">Team</a>
+        <a href="#/admin" id="admin-link" hidden>Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="public-view">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-inner">
+          <p class="eyebrow">An interactive data story · CO₂ 1850–<span data-bind="last_year">2024</span></p>
+          <h1 id="hero-title">Everyone shares one atmosphere.<br /><em>Not one ledger.</em></h1>
+          <p class="dek">Global CO₂ from fossil fuels is about <strong><span data-bind="world.multiple" data-fmt="int">200</span> times</strong> higher than in 1850. But who put it there, who is adding to it today, and whose consumption lies behind the smokestacks are three different answers.</p>
+          <ul class="hero-stats" aria-label="Key figures">
+            <li><span class="stat-num" data-bind="world.fossil_end" data-fmt="gt">38.6</span><span class="stat-unit">Gt CO₂</span><span class="stat-label">emitted from fossil fuels and cement in <span data-bind="last_year">2024</span></span></li>
+            <li><span class="stat-num" data-bind="shares.United States.cumulative_share" data-fmt="pct">23.5</span><span class="stat-label">of all CO₂ emitted since 1750 came from the United States</span></li>
+            <li><span class="stat-num" data-bind="percapita_ratio" data-fmt="sig2">360</span><span class="stat-unit">× gap</span><span class="stat-label">per person, between the highest and lowest emitter among countries over 50 million people</span></li>
+          </ul>
+          <a class="cta" href="#story">Start with the evidence <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <div id="story" class="story" tabindex="-1">
+        <!-- chapters are rendered by src/sections/story.ts -->
+        <noscript><p class="wrap noscript">This story is built from interactive D3 charts, which need JavaScript. The underlying data is in the <code>data/</code> folder of the repository and described in the methodology below.</p></noscript>
+      </div>
+
+      <section id="methodology" class="method" aria-labelledby="method-title"></section>
+      <section id="team" class="team" aria-labelledby="team-title"></section>
+    </div>
+
+    <div id="admin-view" hidden></div>
+  </main>
+
+  <footer class="site-footer" id="footer"></footer>
+  <div id="tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
