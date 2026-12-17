@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  preprocessing:
+    name: Preprocessing tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s preprocessing/tests -t . -v
+
+  web:
+    name: Web (type-check, test, build, bundle)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run typecheck
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - name: Build the release bundle
+        run: VERSION="0.0.0-ci.${GITHUB_RUN_NUMBER}" ./scripts/make-bundle.sh
+      - name: Keep the bundle as a downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-bundle
+          path: dist-bundle/
+          retention-days: 30
+
+  server:
+    name: Go server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+      - run: go vet ./...
+        working-directory: server
+      - run: go test -race ./...
+        working-directory: server
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    needs: [web, server]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t carbon-ledger:ci .
+      - name: Image is small and starts
+        run: |
+          docker image inspect carbon-ledger:ci --format 'image size: {{.Size}} bytes'
+          docker run -d --name ledger -p 8080:8080 -e ADMIN_PASSWORD=ci-password carbon-ledger:ci
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/health && break; sleep 1; done
+          API_URL=http://127.0.0.1:8080 ADMIN_PASSWORD=ci-password ./scripts/smoke-test.sh

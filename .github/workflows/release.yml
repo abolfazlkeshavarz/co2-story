@@ -1,0 +1,57 @@
+name: Release
+
+# Push a tag such as v1.2.0 to publish:
+#   - carbon-ledger-site-1.2.0.tar.gz        the website bundle for the admin tab
+#   - carbon-ledger-site-1.2.0.tar.gz.sha256 its checksum
+#   - carbon-ledger-image-1.2.0.tar.gz       the Docker image, for `docker load`
+#   - SHA256SUMS                             checksums of everything above
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Work out the version from the tag
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Tests
+        run: |
+          python3 -m unittest discover -s preprocessing/tests -t .
+          (cd web && npm ci && npm run typecheck && npm test)
+          (cd server && go vet ./... && go test ./...)
+
+      - name: Website bundle + checksum
+        env:
+          VITE_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: ./scripts/make-bundle.sh
+
+      - name: Docker image (linux/amd64)
+        run: |
+          docker build -t "carbon-ledger:${VERSION}" \
+            --build-arg APP_VERSION="${VERSION}" --build-arg APP_COMMIT="${GITHUB_SHA}" \
+            --build-arg VITE_REPO_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" .
+          docker save "carbon-ledger:${VERSION}" | gzip -9 > "dist-bundle/carbon-ledger-image-${VERSION}.tar.gz"
+
+      - name: Checksums of every asset
+        working-directory: dist-bundle
+        run: sha256sum *.tar.gz > SHA256SUMS
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist-bundle/* \
+            --title "Carbon Ledger ${VERSION}" --generate-notes \
+            --notes "Update a running server: sign in at /#/admin, upload \`carbon-ledger-site-${VERSION}.tar.gz\` and paste the SHA-256 from \`carbon-ledger-site-${VERSION}.tar.gz.sha256\`."
