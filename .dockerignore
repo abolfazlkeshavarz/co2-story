@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+web/node_modules
+web/dist
+dist
+dist-bundle
+data/raw
+server/data
+backups
+.env
+.env.prod
+*.tar.gz
+DEVELOPER_NOTES.md

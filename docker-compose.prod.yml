@@ -1,0 +1,42 @@
+# Production stack: one small container. TLS and the public domain are handled
+# by the HOST's nginx (see scripts/deploy-host-nginx.sh), so this app can share
+# a VPS with other projects, each on its own (sub)domain.
+#
+# Always run through the Makefile (make prod-up) so .env.prod is applied.
+name: carbon-ledger
+
+services:
+  carbon-ledger:
+    image: carbon-ledger:${VERSION:-latest}
+    build:
+      context: .
+      args:
+        APP_VERSION: ${VERSION:-latest}
+        VITE_REPO_URL: ${REPO_URL:-}
+    container_name: carbon-ledger
+    restart: unless-stopped
+    env_file: .env.prod
+    environment:
+      PORT: "8080"
+      DATA_DIR: /data
+      SEED_DIR: /app/site
+      TRUST_PROXY: "true"          # safe: the port below is bound to loopback only
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8090}:8080"
+    volumes:
+      - carbon-ledger-data:/data   # releases uploaded through the admin tab live here
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "/app/server", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+
+volumes:
+  carbon-ledger-data:
