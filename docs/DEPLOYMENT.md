@@ -6,7 +6,7 @@ Two targets share one codebase: **GitHub Pages** (static, no admin tab) and **yo
 
 1. Push the repository to GitHub and make it public.
 2. *Settings → Pages → Build and deployment → Source: GitHub Actions*.
-3. Every push to `main` runs `.github/workflows/pages.yml`, which builds `web/` with a relative base path (so `https://user.github.io/repo/` works) and publishes `web/dist`.
+3. Every push to `main` runs `.github/workflows/pages.yml`, which builds `web/` with a relative base path (so `https://abolfazlkeshavarz.github.io/co2-story/` works) and publishes `web/dist`.
 
 The Admin link is hidden automatically on Pages because `/api/status` does not exist there.
 
