@@ -4,7 +4,7 @@
 #   make run                                   # in one terminal (password: devpassword)
 #   ADMIN_PASSWORD=devpassword make smoke      # in another
 #
-#   API_URL=https://ledger.example.com ADMIN_PASSWORD=... make smoke   # a deployed server
+#   API_URL=https://ledger.geekliam.space ADMIN_PASSWORD=... make smoke   # a deployed server
 #
 # Checks the website, the security headers, the admin authorisation rules and,
 # most importantly, that a release bundle with a WRONG checksum is refused.

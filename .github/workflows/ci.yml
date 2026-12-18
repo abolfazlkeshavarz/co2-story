@@ -13,8 +13,8 @@ jobs:
     name: Preprocessing tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s preprocessing/tests -t . -v
@@ -23,8 +23,8 @@ jobs:
     name: Web (type-check, test, build, bundle)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -38,7 +38,7 @@ jobs:
       - name: Build the release bundle
         run: VERSION="0.0.0-ci.${GITHUB_RUN_NUMBER}" ./scripts/make-bundle.sh
       - name: Keep the bundle as a downloadable artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site-bundle
           path: dist-bundle/
@@ -48,10 +48,11 @@ jobs:
     name: Go server
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: server/go.mod
+          cache: false   # the server has no third-party modules, hence no go.sum to key a cache on
       - run: go vet ./...
         working-directory: server
       - run: go test -race ./...
@@ -62,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [web, server]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t carbon-ledger:ci .
       - name: Image is small and starts
         run: |

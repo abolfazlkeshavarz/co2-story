@@ -2,7 +2,7 @@
 # Health check for the Carbon Ledger server.
 #
 #   bash scripts/health.sh                          # on the VPS: container + local port
-#   REMOTE=1 API_URL=https://ledger.example.com bash scripts/health.sh
+#   REMOTE=1 API_URL=https://ledger.geekliam.space bash scripts/health.sh
 #                                                   # from anywhere: public endpoints + certificate
 #
 # Exits non-zero if anything required is down, so it is usable as a CI or

@@ -16,7 +16,7 @@
 #   ./scripts/bootstrap-vps.sh
 #
 # You can supply the domain and email up front so nothing is prompted:
-#   DOMAIN=ledger.example.com LETSENCRYPT_EMAIL=you@example.com ./scripts/bootstrap-vps.sh
+#   DOMAIN=ledger.geekliam.space LETSENCRYPT_EMAIL=you@example.com ./scripts/bootstrap-vps.sh
 #
 # If this is not the first project on this VPS, a free local port is picked
 # automatically (default start: 8090). To choose one yourself:
@@ -84,8 +84,8 @@ DOMAIN="${DOMAIN:-$(env_get .env.prod APP_DOMAIN)}"
 LETSENCRYPT_EMAIL="${LETSENCRYPT_EMAIL:-$(env_get .env.prod LETSENCRYPT_EMAIL)}"
 
 if [[ -z "${DOMAIN:-}" ]]; then
-  read -r -p "Domain whose A record points to this server's IP [ledger.example.com]: " DOMAIN
-  DOMAIN="${DOMAIN:-ledger.example.com}"
+  read -r -p "Domain whose A record points to this server's IP [ledger.geekliam.space]: " DOMAIN
+  DOMAIN="${DOMAIN:-ledger.geekliam.space}"
 fi
 if [[ -z "${LETSENCRYPT_EMAIL:-}" ]]; then
   read -r -p "Email for Let's Encrypt expiry warnings: " LETSENCRYPT_EMAIL

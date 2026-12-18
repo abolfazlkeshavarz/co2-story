@@ -16,7 +16,7 @@ Prerequisites: Ubuntu/Debian VPS, an A record for your domain pointing to it, SS
 
 ```bash
 # from your machine, in the project root (Git Bash on Windows works)
-DOMAIN=ledger.example.com LETSENCRYPT_EMAIL=you@example.com \
+DOMAIN=ledger.geekliam.space LETSENCRYPT_EMAIL=you@example.com \
   ./scripts/deploy-remote.sh root@YOUR_VPS_IP            # add -p PORT for a non-standard SSH port
 ```
 
@@ -40,7 +40,7 @@ Useful commands on the server: `make prod-logs`, `make prod-restart`, `make new-
    - `carbon-ledger-site-1.1.0.tar.gz.sha256` – its checksum (`sha256sum` format)
    - `carbon-ledger-image-1.1.0.tar.gz` – the Docker image (for `docker load`)
    - `SHA256SUMS` – checksums of all of the above
-3. Open `https://your-domain/#/admin`, sign in, choose the `.tar.gz`, paste the SHA-256 (or load the `.sha256` file) and press **Verify and deploy**.
+3. Open `https://ledger.geekliam.space/#/admin`, sign in, choose the `.tar.gz`, paste the SHA-256 (or load the `.sha256` file) and press **Verify and deploy**.
 
 ### What the server checks
 
@@ -58,6 +58,6 @@ Release bundles are the *website only*. Changes to the Go server or Dockerfile n
 ## D. Checking a deployment
 
 ```bash
-make deploy-health HOST=https://ledger.example.com
-API_URL=https://ledger.example.com ADMIN_PASSWORD=... make smoke   # never installs a release
+make deploy-health HOST=https://ledger.geekliam.space
+API_URL=https://ledger.geekliam.space ADMIN_PASSWORD=... make smoke   # never installs a release
 ```

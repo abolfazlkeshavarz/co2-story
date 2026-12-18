@@ -104,7 +104,7 @@ backup: ## Copy the uploaded releases out of the container into ./backups/
 deploy-check: ## Pre-flight checks before deploying
 	./scripts/deploy-check.sh
 
-deploy-health: ## Health check (HOST=https://ledger.example.com for a remote one)
+deploy-health: ## Health check (HOST=https://ledger.geekliam.space for a remote one)
 	@if [ -n "$(HOST)" ]; then REMOTE=1 API_URL=$(HOST) ./scripts/health.sh; else ./scripts/health.sh; fi
 
 smoke: ## End-to-end API test (API_URL=... ADMIN_PASSWORD=...)

@@ -8,7 +8,7 @@
 # Usage (from the project root, e.g. in Git Bash on Windows):
 #   ./scripts/deploy-remote.sh root@203.0.113.10
 #   ./scripts/deploy-remote.sh root@203.0.113.10 -p 9011
-#   DOMAIN=ledger.example.com LETSENCRYPT_EMAIL=you@example.com ./scripts/deploy-remote.sh root@203.0.113.10
+#   DOMAIN=ledger.geekliam.space LETSENCRYPT_EMAIL=you@example.com ./scripts/deploy-remote.sh root@203.0.113.10
 #
 # Environment:
 #   REMOTE_DIR=/opt/carbon-ledger   where the project lives on the server
@@ -62,4 +62,4 @@ echo "==> Running the bootstrap on the server (it asks only what it still needs)
 "${SSH[@]}" -t "$TARGET" "cd '${REMOTE_DIR}' && env${REMOTE_ENV} ./scripts/bootstrap-vps.sh"
 
 echo ""
-echo "Done. Verify with:  make deploy-health HOST=https://${DOMAIN:-your-domain}"
+echo "Done. Verify with:  make deploy-health HOST=https://${DOMAIN:-ledger.geekliam.space}"
