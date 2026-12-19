@@ -1,20 +1,23 @@
-import { AUTHOR, REPO_URL } from "../config";
+import { AUTHOR, GROUP_NAME, REPO_URL, TEAM } from "../config";
 import { esc } from "../lib/dom";
 import type { Meta } from "../lib/data";
 
 export function renderTeam(el: HTMLElement): void {
+  const cards = TEAM.map((t) => `
+    <div class="team-card">
+      <div class="avatar" aria-hidden="true">${esc(t.name[0])}</div>
+      <div>
+        <h3>${esc(t.name)}</h3>
+        <p><strong>${esc(t.role)}.</strong> Roles: ${esc(t.detail)}.</p>
+      </div>
+    </div>`).join("");
   el.innerHTML = `
   <div class="wrap">
     <p class="eyebrow">Team</p>
     <h2 id="team-title">Who made this</h2>
-    <div class="team-card">
-      <div class="avatar" aria-hidden="true">${esc(AUTHOR[0])}</div>
-      <div>
-        <h3>${esc(AUTHOR)}</h3>
-        <p><strong>Sole author.</strong> Roles: research and story, data engineering (preprocessing pipeline), visual and interaction design, front-end development, deployment and release tooling.</p>
-      </div>
-    </div>
-    <p style="margin-top:1.5rem">Built as a final project for a data visualization course. Feedback and corrections are welcome${REPO_URL ? ` as <a href="${esc(REPO_URL)}/issues" rel="noopener">issues in the repository</a>` : ""}.</p>
+    <p>Group: <strong>${esc(GROUP_NAME)}</strong></p>
+    ${cards}
+    <p class="team-more">Built as a final project for a data visualization course. Feedback and corrections are welcome${REPO_URL ? ` as <a href="${esc(REPO_URL)}/issues" rel="noopener">issues in the repository</a>` : ""}.</p>
   </div>`;
 }
 
@@ -31,6 +34,7 @@ export function renderFooter(el: HTMLElement, meta: Meta, version: { version: st
     <div><h2>Data sources</h2><ul>${links}<li><a href="https://globalcarbonbudget.org/" rel="noopener">Global Carbon Budget</a></li></ul></div>
     <div><h2>Explore</h2><ul>
       <li><a href="#story">The story</a></li>
+      <li><a href="#roadmap">Course roadmap</a></li>
       <li><a href="#methodology">Methodology</a></li>
       ${REPO_URL ? `<li><a href="${esc(REPO_URL)}" rel="noopener">Source code</a></li><li><a href="${esc(REPO_URL)}/releases/latest" rel="noopener">Downloadable releases</a></li>` : ""}
       <li><a href="#top">Back to top ↑</a></li>

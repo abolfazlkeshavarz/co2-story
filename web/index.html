@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f7f3ea" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1a17'/%3E%3Cpath d='M5 24 L12 15 L18 19 L27 7' fill='none' stroke='%23e8743b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta property="og:title" content="The Carbon Ledger" />
-  <meta property="og:description" content="Who emitted, who emits, who consumes: CO₂ since 1850 in five interactive charts." />
+  <meta property="og:description" content="Who emitted, who emits, who consumes: CO₂ since 1850 in thirteen interactive charts." />
   <meta property="og:type" content="website" />
 </head>
 <body>
@@ -21,13 +21,16 @@
         <span>The Carbon Ledger</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
+        <a href="#about">About</a>
         <a href="#story">Story</a>
+        <a href="#roadmap">Roadmap</a>
         <a href="#methodology">Methodology</a>
         <a href="#team">Team</a>
         <a href="#/admin" id="admin-link" hidden>Admin</a>
       </nav>
     </div>
   </header>
+  <nav class="phase-bar" id="phase-bar" aria-label="Course roadmap"></nav>
 
   <main id="main">
     <div id="public-view">
@@ -35,6 +38,7 @@
         <div class="wrap hero-inner">
           <p class="eyebrow">An interactive data story · CO₂ 1850–<span data-bind="last_year">2024</span></p>
           <h1 id="hero-title">Everyone shares one atmosphere.<br /><em>Not one ledger.</em></h1>
+          <p class="hero-sub" id="hero-sub"></p>
           <p class="dek">Global CO₂ from fossil fuels is about <strong><span data-bind="world.multiple" data-fmt="int">200</span> times</strong> higher than in 1850. But who put it there, who is adding to it today, and whose consumption lies behind the smokestacks are three different answers.</p>
           <ul class="hero-stats" aria-label="Key figures">
             <li><span class="stat-num" data-bind="world.fossil_end" data-fmt="gt">38.6</span><span class="stat-unit">Gt CO₂</span><span class="stat-label">emitted from fossil fuels and cement in <span data-bind="last_year">2024</span></span></li>
@@ -45,15 +49,19 @@
         </div>
       </section>
 
+      <div id="intro-mount"></div>
+
       <div id="story" class="story" tabindex="-1">
         <!-- chapters are rendered by src/sections/story.ts -->
         <noscript><p class="wrap noscript">This story is built from interactive D3 charts, which need JavaScript. The underlying data is in the <code>data/</code> folder of the repository and described in the methodology below.</p></noscript>
       </div>
 
+      <section id="roadmap" class="roadmap" aria-labelledby="roadmap-title"></section>
       <section id="methodology" class="method" aria-labelledby="method-title"></section>
       <section id="team" class="team" aria-labelledby="team-title"></section>
     </div>
 
+    <div id="phase-view" hidden></div>
     <div id="admin-view" hidden></div>
   </main>
 

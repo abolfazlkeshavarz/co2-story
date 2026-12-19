@@ -1,12 +1,20 @@
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/roboto-slab";
+import "@fontsource/fira-sans/400.css";
+import "@fontsource/fira-sans/400-italic.css";
+import "@fontsource/fira-sans/500.css";
+import "@fontsource/fira-sans/600.css";
+import "@fontsource/fira-sans/700.css";
 import "./styles/base.css";
 import "./styles/layout.css";
 import "./styles/charts.css";
+import "./styles/phases.css";
 
 import { bindInsights } from "./lib/bind";
 import { loadJson, type Insights, type Meta } from "./lib/data";
 import { renderStory } from "./sections/story";
+import { renderIntro } from "./sections/intro";
+import { AUTHOR, GROUP_NAME } from "./config";
+import { PHASES, markPhaseBar, renderPhaseBar, renderRoadmap } from "./phases/phases";
 import { renderMethodology } from "./sections/method";
 import { renderFooter, renderTeam } from "./sections/chrome";
 import { detectAdmin, renderAdmin } from "./sections/admin";
@@ -14,27 +22,71 @@ import { detectAdmin, renderAdmin } from "./sections/admin";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 let adminAvailable = false;
+let insightsData: Insights | null = null;
+let metaData: Meta | null = null;
+let current: "home" | "phase" | "admin" | "" = "";
+const phasePages = new Map<number, HTMLElement>();
+const SITE_TITLE = "The Carbon Ledger — who emitted, who emits, who consumes";
+
+function showHome(hash: string): void {
+  const wasHome = current === "home";
+  $("public-view").hidden = false; $("phase-view").hidden = true; $("admin-view").hidden = true;
+  current = "home";
+  document.title = SITE_TITLE;
+  markPhaseBar($("phase-bar"), 0);
+  const id = hash.startsWith("#") && !hash.startsWith("#/") ? hash.slice(1) : "";
+  if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  else if (!wasHome) window.scrollTo(0, 0);
+}
+
+async function showPhase(n: number): Promise<void> {
+  if (!insightsData || !metaData) return;
+  $("public-view").hidden = true; $("admin-view").hidden = true; $("phase-view").hidden = false;
+  let page = phasePages.get(n);
+  if (!page) {
+    const { buildPhase } = await import("./phases/build");
+    if (location.hash !== `#/phase/${n}`) return; // the reader moved on while the page was loading
+    page = buildPhase(n, insightsData, metaData);
+    phasePages.set(n, page);
+    $("phase-view").append(page);
+  }
+  phasePages.forEach((p, k) => { p.hidden = k !== n; });
+  current = "phase";
+  const phase = PHASES.find((p) => p.n === n);
+  document.title = `Phase ${n}: ${phase?.title ?? ""} · The Carbon Ledger`;
+  markPhaseBar($("phase-bar"), n);
+  window.scrollTo(0, 0);
+  const h1 = page.querySelector<HTMLElement>("h1");
+  if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+}
 
 function route(): void {
-  const wantsAdmin = location.hash.startsWith("#/admin");
-  const pub = $("public-view"), adm = $("admin-view");
-  if (wantsAdmin && adminAvailable) {
-    pub.hidden = true; adm.hidden = false;
+  const hash = location.hash;
+  const phase = hash.match(/^#\/phase\/(\d+)/);
+  if (hash.startsWith("#/admin") && adminAvailable) {
+    $("public-view").hidden = true; $("phase-view").hidden = true; $("admin-view").hidden = false;
+    current = "admin";
     document.title = "Admin · The Carbon Ledger";
     window.scrollTo(0, 0);
-    void renderAdmin(adm);
+    void renderAdmin($("admin-view"));
+  } else if (phase && PHASES.some((p) => p.n === Number(phase[1]))) {
+    void showPhase(Number(phase[1]));
   } else {
-    if (wantsAdmin) history.replaceState(null, "", location.pathname);
-    pub.hidden = false; adm.hidden = true;
-    document.title = "The Carbon Ledger — who emitted, who emits, who consumes";
+    if (hash.startsWith("#/admin")) history.replaceState(null, "", location.pathname);
+    showHome(hash);
   }
 }
 
 async function boot(): Promise<void> {
+  renderPhaseBar($("phase-bar"));
+  $("hero-sub").textContent = `${GROUP_NAME} · ${AUTHOR}`;
   try {
     const [meta, insights] = await Promise.all([loadJson<Meta>("meta"), loadJson<Insights>("insights")]);
+    insightsData = insights; metaData = meta;
+    $("intro-mount").append(renderIntro(meta));
     bindInsights($("public-view"), insights, { last_year: meta.last_year });
     const version = await fetch("version.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    renderRoadmap($("roadmap"));
     renderMethodology($("methodology"), meta);
     renderTeam($("team"));
     renderFooter($("footer"), meta, version);
