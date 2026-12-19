@@ -8,12 +8,36 @@ Author: Abolfazl
 
 ## What's on the page
 
-1. The problem: global emissions over time, with an uncertainty band
+Header, hero (title, subtitle with group and team), Section 1 "About this project" (description and data at hand), then nine chapters:
+
+1. The problem: global emissions over time, with an uncertainty band (line)
 2. Who built the stock: stacked area of the biggest emitters, yearly or running total
 3. Income vs. emissions per person: animated bubble chart, 1990 to 2022
-4. Production vs. consumption: which countries import or export emissions
+4. Production vs. consumption: which countries import or export emissions (dumbbell)
 5. Is the curve bending: per-person trends, pick any country
-6. Takeaway
+6. Comparing categories: grouped bars, heatmap, 100% stacked bars, waffle chart, circle packing
+7. Distribution: box plot with every country as a dot, ridgeline plot
+8. Where: choropleth world map with four projections
+9. Takeaway
+
+Then the course roadmap, the methodology (sources, cleaning, processing, limitations), the team and the footer.
+
+## The course roadmap, phase by phase
+
+The site doubles as teaching material. A roadmap bar under the header (and the cards in the "Roadmap" section) leads through the eight phases of the course, one after another; "Whole project" is the finished site.
+
+| Phase | Task | Page |
+|---|---|---|
+| 1 | Critique a real visualization | `#/phase/1`: critique of the "flatten the curve" diagram, with a D3 redraw |
+| 2 | Colour and perception on trial | `#/phase/2`: seven verdicts with six interactive demonstrations |
+| 3 | One message, two chart types | `#/phase/3`: four cases, eight charts, built from this project's data |
+| 4 | Technology and data-handling plan | `#/phase/4`: repository, Pages URL, skills, stack, pipeline |
+| 5 | Group proposal | `#/phase/5`: team, questions, audience, datasets, visualization ideas |
+| 6 | Website part 1: comparing categories | `#/phase/6`: homepage plus chapters 4 and 6 |
+| 7 | Website part 2: time and distribution | `#/phase/7`: everything in phase 6 plus chapters 1, 2, 3, 5 and 7 |
+| 8 | Website part 3: spatial data | `#/phase/8`: everything in phase 7 plus the map (chapter 8) |
+
+Phases 6 to 8 are cumulative: each shows the website as it stood after that task. They reuse the same chapter code as the whole project, so there is nothing to keep in sync. Each phase page opens with the original task and a list of what it delivers.
 
 The methodology (sources, cleaning, what I did about missing values, limitations) is at the bottom of the site.
 
@@ -25,7 +49,8 @@ Everything is public and downloaded by a script, nothing is edited by hand.
 |---|---|---|
 | [CO₂ and Greenhouse Gas Emissions](https://github.com/owid/co2-data), Our World in Data (based on the Global Carbon Budget) | emissions, population, cumulative emissions | CC BY 4.0 |
 | [Maddison Project Database 2023](https://www.rug.nl/ggdc/historicaldevelopment/maddison/), included in the OWID file | GDP per person | CC BY 4.0 |
-| [ISO 3166 countries with UN M49 regions](https://github.com/lukes/ISO-3166-Countries-with-Regional-Codes) | region of each country | CC BY-SA 4.0 |
+| [ISO 3166 countries with UN M49 regions](https://github.com/lukes/ISO-3166-Countries-with-Regional-Codes) | region of each country, numeric code for the map | CC BY-SA 4.0 |
+| [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth 1:110m) | country outlines for the map, installed from npm | public domain |
 
 Download dates and SHA-256 checksums are in `data/raw/SOURCES.json`.
 
@@ -39,10 +64,11 @@ preprocessing/     Python scripts that turn the raw CSVs into small JSON files
 data/raw/          downloaded CSVs (not committed) and SOURCES.json
 web/               the website (Vite + TypeScript + D3)
   public/data/       the JSON files the charts read
-  src/charts/        one file per chart
-  src/sections/      page sections and text
-  src/lib/           helpers (data loading, formatting, tooltip)
-  src/styles/        CSS
+  src/charts/        one file per chart (13 charts)
+  src/sections/      page sections and chapter text
+  src/phases/        the course roadmap: one page per phase (p1 to p5 are the written tasks)
+  src/lib/           helpers (data loading, aggregates, formatting, tooltip)
+  src/styles/        CSS (base, layout, charts, phases)
 docs/              design notes
 .github/workflows/ tests and GitHub Pages publishing
 ```

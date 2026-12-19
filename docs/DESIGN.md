@@ -4,7 +4,7 @@
 
 | Corner | Decision |
 |---|---|
-| **Typeface** | *Fraunces* (variable serif) for headings, hero and big numbers: warm, editorial, with strong numerals. *Inter* (variable sans) for body text, controls and every chart label: neutral, highly legible at 12 px. Both are self-hosted through `@fontsource-variable` (no third-party request, works offline, `font-display: swap`). |
+| **Typeface** | *Roboto Slab* (variable slab serif) for the title, headings and big numbers, and *Fira Sans* (humanist sans) for body text, controls and every chart label: both are the typefaces required by the course style guide, and Fira Sans stays legible at 12 px.  Both are self-hosted through `@fontsource-variable` (no third-party request, works offline, `font-display: swap`). |
 | **Hierarchy** | Modular scale with ratio 1.25 (`--step--1` … `--step-5` in `web/src/styles/base.css`), fluid between 360 px and 1200 px with `clamp()`. One H1 (hero), H2 per chapter, H3 for figure titles. Eyebrows and takeaways use small caps-style uppercase with letter-spacing. Numbers use tabular lining figures so columns and tooltips align. |
 | **Rhythm / measure** | Body 17 px / 1.62; prose capped at 64 ch (`--measure`); headings 1.04–1.12 line height with `text-wrap: balance`; paragraphs `text-wrap: pretty`. Spacing follows an 8 px grid (`--space-1` … `--space-7`). Chart text never drops below 12 px. |
 
@@ -12,11 +12,21 @@
 
 - **Paper / ink:** warm off-white `#f7f3ea` with near-black `#1b1a17` (contrast 15.9:1). Secondary text `#5c564a` (5.9:1). Accent `#b23c0b` (5.3:1), used for emphasis and links, never for the only distinction.
 - **Categorical colours** are an Okabe–Ito derived set, safe for the common forms of colour-blindness. Countries and regions are also named by direct labels, legends that act as filters, or tooltips.
+- **Regions** use five Okabe–Ito colours defined once as CSS custom properties (`--r-Asia` and so on) and applied through classes.
+- **Sequential scales** (heatmap, map) are single-hue Oranges, with a square-root scale in the heatmap so low values do not collapse to white. Missing data is hatched, never a colour of the scale.
 - **Diverging meaning** in the dumbbell chart (imports vs. exports) uses ember vs. teal and is repeated by the sign of the printed difference (+ / −).
 
 ## Layout and page structure
 
 Header (sticky; brand + Story / Methodology / Team / Admin) → hero (context, framing, three key figures, call to action) → six chapters (lede → figure → caption with source → takeaway) → Methodology (dark band) → Team → Footer (sources, licences, version).
+
+## Course roadmap and phase pages
+
+A dark roadmap bar sits under the header on every page: *Whole project* and phases 1 to 8, with `aria-current="page"` on the open one. Phase pages use the same tokens as the story. Phases 1 to 5 are written documents (hero with the original task in a collapsible, a list of deliverables, sections, previous/next links). Phases 6 to 8 render the homepage, Section 1 and every chapter introduced up to that phase, with a "New in phase N" badge on the new ones. The routes are hash-based (`#/phase/N`) so the site stays a static GitHub Pages deployment, and each phase page is built once, on first visit, from a separate chunk.
+
+## SVG styling rule
+
+All static SVG styling (stroke widths, fonts, fills of fixed categories such as regions) is done by CSS selectors in `charts.css`, never with `style` attributes. Only values computed from the data (the fill of a heatmap cell, the position of a mark) are set from JavaScript, as SVG presentation attributes. Show and hide use the `.is-hidden` class.
 
 ## Accessibility
 
