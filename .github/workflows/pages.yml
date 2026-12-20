@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"   # refresh the live-data snapshot four times a day
 
 permissions:
   contents: read
@@ -27,6 +29,12 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Refresh the live-data snapshot (keeps the committed one if a source is down)
+        run: python preprocessing/fetch_live.py
+        continue-on-error: true
       - run: npm ci
         working-directory: web
       - name: Build (relative base path works under /<repo>/)
