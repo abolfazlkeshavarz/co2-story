@@ -44,6 +44,8 @@ GROUPS = [
     ("Japan", "Japan"),
     ("Germany", "Germany"),
     ("United Kingdom", "United Kingdom"),
+    ("Iran", "Iran"),
+    ("Italy", "Italy"),
 ]
 
 # The UN M49 table has no region for Taiwan (it is listed without one), so the
@@ -380,7 +382,7 @@ def compute_insights(by_entity, value, panel, countries_meta, group_series, worl
 
     # decoupling examples: peak and latest per-capita emissions
     decouple = {}
-    for name in ("United Kingdom", "United States", "Germany", "China", "India"):
+    for name in ("United Kingdom", "United States", "Germany", "Italy", "Iran", "China", "India"):
         series = [(y, value(name, y, "co2_per_capita")) for y in range(1950, LAST_YEAR + 1)]
         series = [(y, v) for y, v in series if v is not None]
         if not series:

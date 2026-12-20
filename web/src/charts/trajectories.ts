@@ -8,7 +8,7 @@ import { INK } from "../lib/palette";
 import type { Panel, Trajectories } from "../lib/data";
 
 const PALETTE = ["#0072b2", "#d55e00", "#009e73", "#7a5195", "#b08900", "#cc79a7", "#56b4e9", "#8c564b"];
-const DEFAULTS = ["USA", "GBR", "DEU", "CHN", "IND"];
+const DEFAULTS = ["USA", "GBR", "DEU", "ITA", "IRN", "CHN", "IND"];
 
 export function mountTrajectories(root: HTMLElement, traj: Trajectories, panel: Panel): void {
   const years = traj.years;

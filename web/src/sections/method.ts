@@ -44,7 +44,7 @@ export function renderMethodology(el: HTMLElement, meta: Meta): void {
           <li><strong>Derived value.</strong> GDP per person = GDP ÷ population, both from the source.</li>
           <li><strong>Imputation, kept deliberately small.</strong> Only <em>interior</em> gaps of at most ${meta.max_interpolated_gap_years} years in population, CO₂ per person and GDP per person are linearly interpolated. This changed <strong>${fmtNum(interp.gdppc + interp.co2pc + interp.pop)}</strong> cells out of ${fmtNum(cells * 3)} (GDP per person: ${interp.gdppc}, CO₂ per person: ${interp.co2pc}, population: ${interp.pop}). Nothing is extrapolated at the ends of a series, and consumption-based figures are never imputed.</li>
           <li><strong>Regions.</strong> UN M49 regions are joined by ISO code. The one missing assignment (Taiwan) was set by hand to Asia.</li>
-          <li><strong>Rest of world.</strong> Computed as the world total minus the seven named countries, so it also contains international aviation and shipping.</li>
+          <li><strong>Rest of world.</strong> Computed as the world total minus the nine named countries, so it also contains international aviation and shipping.</li>
           <li><strong>Rounding</strong> is applied only when writing the JSON (1–2 decimals), after all arithmetic.</li>
         </ul>
       </div>
@@ -78,7 +78,7 @@ export function renderMethodology(el: HTMLElement, meta: Meta): void {
           <li><strong>Consumption-based accounts are modelled.</strong> They combine national inventories with trade tables and are less precise than production figures; the newest years can rely on provisional trade data.</li>
           <li><strong>Only CO₂.</strong> Methane, nitrous oxide and other greenhouse gases are out of scope, which understates agriculture-heavy economies.</li>
           <li><strong>Averages hide inequality.</strong> A per-person figure says nothing about the spread within a country; richer households everywhere emit more.</li>
-          <li><strong>Present-day borders and my selection.</strong> Historic emissions are attributed to today’s countries, and I chose which seven countries to show individually in Chapter 2. A different selection would tell a slightly different story.</li>
+          <li><strong>Present-day borders and my selection.</strong> Historic emissions are attributed to today’s countries, and I chose which nine countries to show individually in Chapter 2. A different selection would tell a slightly different story.</li>
           <li><strong>Grouping hides detail.</strong> Regions and sub-regions in Chapter 6 are UN M49 groups: a regional figure is total emissions over total population of the countries with data, so it is dominated by the largest country in the group (China in Eastern Asia, the US in Northern America).</li>
           <li><strong>Smoothed and summarised views.</strong> The ridgeline curves in Chapter 7 are kernel-density estimates (Gaussian kernel, bandwidth 0.13 in log₁₀ units) of countries with at least a million people, so they are estimates of a shape, not counts. Box plots count each country once, whatever its population.</li>
           <li><strong>Maps favour large areas.</strong> A choropleth gives the most ink to the biggest countries and the 1:110m geometry omits the smallest states and islands, which include several of the highest per-person emitters; the projection changes how big regions look (compare Mercator with Equal Earth).</li>

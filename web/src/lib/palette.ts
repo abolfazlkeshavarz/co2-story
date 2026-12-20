@@ -6,6 +6,8 @@ export const GROUP_COLORS: Record<string, string> = {
   Japan: "#cc79a7",
   Germany: "#56b4e9",
   "United Kingdom": "#b08900",
+  Iran: "#a6611a",
+  Italy: "#332288",
   Rest: "#b9b2a3",
 };
 
