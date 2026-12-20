@@ -59,11 +59,17 @@ export const PHASES: Phase[] = [
     brief: "Add at least one map to your website. Use any projection you deem fit.",
     delivers: ["A choropleth map joined to the data by ISO code", "Four projections to compare (Equal Earth, Natural Earth, Mercator, a rotating globe)", "Missing data shown explicitly"],
   },
+  {
+    n: 9, short: "Live data", title: "Beyond the course: live data", kind: "Live website",
+    summary: "Everything so far, plus a chapter on numbers measured now: CO₂ in the air and the carbon cost of Britain’s electricity.",
+    brief: "Not part of the original eight tasks. The yearly data in this story is always a year or more old, so this extension adds two series that are measured continuously. The self-hosted server collects them on a schedule, keeps the history and pushes updates to open pages; GitHub Pages can only show a snapshot that a scheduled build refreshes.",
+    delivers: ["The Keeling curve: CO₂ at Mauna Loa since 1958, with the last 12 months in daily detail", "Carbon intensity of Britain’s grid, in half-hour steps, measured and forecast", "A collector in the Go server, a stored history, and live updates over server-sent events", "A snapshot fallback so the same chapter works on GitHub Pages"],
+  },
 ];
 
 export const phaseHref = (n: number) => `#/phase/${n}`;
 
-/** Roadmap bar: whole project plus the eight phases, one after another. */
+/** Roadmap bar: whole project plus the nine phases, one after another. */
 export function renderPhaseBar(el: HTMLElement): void {
   const items = [`<li><a href="#/" data-phase="0">Whole project</a></li>`, ...PHASES.map((p) => `<li><a href="${phaseHref(p.n)}" data-phase="${p.n}"><span class="pb-num">${p.n}</span><span class="pb-text">${p.short}</span></a></li>`)];
   el.innerHTML = `<div class="wrap"><p class="pb-label">Course roadmap</p><ol class="pb-list">${items.join("")}</ol></div>`;
@@ -90,7 +96,7 @@ export function renderRoadmap(el: HTMLElement): void {
   <div class="wrap">
     <p class="eyebrow">For students</p>
     <h2 id="roadmap-title">The course roadmap, phase by phase</h2>
-    <p class="lede">This site was built step by step. Open any phase to see the task and exactly what was delivered at that stage: phases 1 to 5 are the written tasks, phases 6 to 8 are the website as it stood after each new section. The page you are on is the finished project.</p>
+    <p class="lede">This site was built step by step. Open any phase to see the task and exactly what was delivered at that stage: phases 1 to 5 are the written tasks, phases 6 to 8 are the website as it stood after each new section, and phase 9 adds live data beyond the course. The page you are on is the finished project.</p>
     <ol class="road-grid">${cards}</ol>
   </div>`;
 }

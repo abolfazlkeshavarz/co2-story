@@ -23,5 +23,5 @@ export default defineConfig({
   // (self-hosted) and under /<repo>/ on GitHub Pages.
   base: "./",
   plugins: [versionFile()],
-  build: { target: "es2022", sourcemap: false, chunkSizeWarningLimit: 600 },
+  build: { target: "es2022", sourcemap: false, chunkSizeWarningLimit: 600, assetsInlineLimit: 0 } // 0: the server CSP (font-src self) forbids data: fonts,
 });

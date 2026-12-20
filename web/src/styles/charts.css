@@ -187,3 +187,25 @@ progress { width: 100%; max-width: 36rem; height: 0.6rem; accent-color: var(--ac
 .chart .axis-names text { fill: var(--ink); }
 .method .eyebrow { color: #d9d1c0; }
 .method-link { margin-top: 2rem; }
+
+/* ---------- phase 9: live data ---------- */
+.live-tiles { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 1rem 0; padding: 0; }
+.live-tile { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.1rem; }
+.live-tile-label { font-size: var(--step--1); color: var(--muted); }
+.live-tile-value { font-size: var(--step-2); line-height: 1.2; }
+.live-tile-note { font-size: var(--step--1); color: var(--ink-2); }
+.live-status { display: block; }
+.live-status.is-stale { color: var(--accent); }
+.live-dot { display: inline-block; margin-right: 0.5rem; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px rgb(11 107 98 / 0.2); transform: translateY(0.05rem); }
+.live-dot.off { background: var(--accent); box-shadow: 0 0 0 3px rgb(178 60 11 / 0.2); }
+.live-dot.snap { background: var(--muted); box-shadow: none; }
+.chart .live-month { fill: none; stroke: var(--teal); stroke-width: 1.2; stroke-opacity: 0.7; }
+.chart .live-trend { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+.chart .live-daily { fill: none; stroke: var(--teal); stroke-width: 1.8; stroke-linejoin: round; }
+.chart .live-ref { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 5 4; }
+.chart .live-ref-label { fill: var(--ink-2); font-size: 12px; }
+.chart .live-grid-actual { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.chart .live-grid-forecast { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.chart .live-dot-mark { fill: var(--accent); stroke: #fff; stroke-width: 2; pointer-events: none; }
+.legend .key.live-key-actual { background: var(--ink); }
+.legend .key.live-key-forecast { background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 9px); }

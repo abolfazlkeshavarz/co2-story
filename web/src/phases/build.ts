@@ -43,7 +43,7 @@ export function buildPhase(n: number, insights: Insights, meta: Meta): HTMLEleme
     ({ 1: renderPhase1, 2: renderPhase2, 3: renderPhase3, 4: renderPhase4, 5: renderPhase5 } as Record<number, (el: HTMLElement, i: Insights, m: Meta) => void>)[n](body, insights, meta);
     page.append(body);
   } else {
-    // phases 6 to 8: the website as it stood: homepage, then every section added so far
+    // phases 6 to 9: the website as it stood: homepage, then every section added so far
     const home = h("section", { class: "phase-home", "aria-label": "Homepage" });
     home.innerHTML = `<div class="wrap">
       <p class="eyebrow">Homepage</p>

@@ -15,6 +15,7 @@ import { mountPacking } from "../charts/packing";
 import { mountBoxplot } from "../charts/boxplot";
 import { mountRidgeline } from "../charts/ridgeline";
 import { mountChoropleth } from "../charts/choropleth";
+import { mountCo2Live, mountGridLive } from "../charts/live";
 
 /** One extra figure inside a chapter (a chapter has a main figure plus any number of these). */
 export interface FigureSpec {
@@ -26,7 +27,7 @@ export interface FigureSpec {
 
 export interface Chapter {
   id: string;
-  /** Course phase in which this chapter first appears (6 = comparing categories, 7 = time and distribution, 8 = maps). */
+  /** Course phase in which this chapter first appears (6 = comparing categories, 7 = time and distribution, 8 = maps, 9 = live data). */
   phase: number;
   num: string;
   title: string;
@@ -156,6 +157,22 @@ export const CHAPTERS: Chapter[] = [
     takeaway: `The highest per-person emitters are not the countries with the most total CO₂: in ${b("last_year", "year", "2024")} the top three (${b("distribution.last.top.0.name")}, ${b("distribution.last.top.1.name")} and ${b("distribution.last.top.2.name")}) are small, rich, fossil-fuel exporters, too small to show as more than a speck at world scale (the line below the map names them). Switch to <em>Imported − exported</em> to see Europe and East Asia import emissions and resource exporters send them out.`,
     mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); await mountChoropleth(slot, p, meta); },
   },
+  {
+    id: "now", phase: 9, num: "Chapter 9 · Now",
+    title: "What the air and the grid say today",
+    lede: "Every chart above is built from yearly totals that arrive a year or more late. These two are measured continuously. The first is the carbon already in the air, read on a Hawaiian volcano since 1958. The second is how much CO₂ each unit of electricity in Britain is producing, half hour by half hour, so you can see a grid cleaning up and fouling again within a single day.",
+    figureTitle: "CO₂ in the atmosphere, Mauna Loa (the Keeling curve)",
+    figureSub: "Monthly means since 1958, and the daily readings of the last twelve months. The wobble is the northern-hemisphere growing season breathing in and out; the thick line is the trend with that removed.",
+    caption: "Source: NOAA Global Monitoring Laboratory, with data from the Scripps Institution of Oceanography before 1974. The newest months are preliminary and can be revised. Measurements were interrupted by the 2022 eruption and resumed in July 2023, with readings from a nearby site in between. The 280 ppm line is the widely quoted ice-core estimate for before industrialisation, added for context.",
+    takeaway: "The level in the air keeps climbing even in years when emissions dip, because it is the accumulated stock that is measured, not the yearly flow. The seasonal wobble repeats; the staircase underneath it does not.",
+    mount: async (slot) => { await mountCo2Live(slot); },
+    more: [{
+      title: "Carbon intensity of electricity, Great Britain",
+      sub: "Grams of CO₂ emitted per kilowatt hour generated, in half-hour steps. Solid is what was measured, dashed is what was forecast in advance.",
+      caption: "Source: Carbon Intensity API, National Energy System Operator (Great Britain only, half-hourly, times in UTC). A new reading takes a while to be confirmed, so the newest half hours show a forecast only. One country’s grid, not a world figure.",
+      mount: async (slot) => { await mountGridLive(slot); },
+    }],
+  },
 ];
 
 export interface RenderOptions { idPrefix?: string; markNew?: number; }
@@ -206,7 +223,7 @@ function closing(): HTMLElement {
   const s = h("section", { class: "chapter", id: "conclusion", "aria-labelledby": "conclusion-title" });
   s.innerHTML = `
     <div class="wrap">
-      <header class="chapter-head"><span class="chapter-num">Chapter 9 · The takeaway</span><h2 id="conclusion-title">One atmosphere, three ledgers</h2></header>
+      <header class="chapter-head"><span class="chapter-num">Chapter 10 · The takeaway</span><h2 id="conclusion-title">One atmosphere, three ledgers</h2></header>
       <p class="lede">Which ledger you read decides who looks responsible.</p>
       <ul class="takeaway-list">
         <li><strong>The stock</strong> (Chapters 1 and 2) shows a history written mostly by early industrialisers.</li>
@@ -214,6 +231,7 @@ function closing(): HTMLElement {
         <li><strong>The consumer</strong> (Chapter 4) shows that part of every rich country’s footprint sits in someone else’s factories.</li>
         <li><strong>The categories</strong> (Chapter 6) show that regions with the same share of people can hold very different shares of the carbon.</li>
         <li><strong>The spread and the place</strong> (Chapters 7 and 8) show that behind every average is a wide distribution, and that where a country sits on the map is not why it emits.</li>
+        <li><strong>The air today</strong> (Chapter 9) shows the stock still rising, and a single country’s grid swinging several-fold within days.</li>
       </ul>
       <p>None of the three is “the” right count. A fair debate needs all of them on the table, and the limits of each stated openly, which is what the methodology below tries to do.</p>
       <p><a class="cta" href="#methodology">Read how the data was handled <span aria-hidden="true">↓</span></a></p>
