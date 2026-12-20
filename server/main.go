@@ -39,7 +39,14 @@ func main() {
 	if cfg.AdminPassword == "" {
 		log.Println("ADMIN_PASSWORD is not set: the admin API is disabled")
 	}
+	ctx, stopLive := context.WithCancel(context.Background())
+	defer stopLive()
 	srv := &Server{cfg: cfg, store: store, auth: NewAuth(cfg.AdminPassword, cfg.SessionSecret)}
+
+	if cfg.LiveEnabled {
+		srv.live = NewLive(cfg)
+		go srv.live.Run(ctx)
+	}
 
 	httpServer := &http.Server{
 		Addr:              ":" + cfg.Port,
@@ -60,8 +67,9 @@ func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 	<-stop
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	stopLive()
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	_ = httpServer.Shutdown(ctx)
+	_ = httpServer.Shutdown(shutdownCtx)
 	fmt.Println("bye")
 }

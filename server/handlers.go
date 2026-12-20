@@ -21,12 +21,16 @@ type Server struct {
 	cfg   Config
 	store *Store
 	auth  *Auth
+	live  *Live // nil when LIVE_ENABLED=false
 }
 
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, "ok") })
 	mux.HandleFunc("GET /api/status", s.handleStatus)
+	mux.HandleFunc("GET /api/live", s.handleLive)
+	mux.HandleFunc("GET /api/live/stream", s.handleLiveStream)
+	mux.HandleFunc("POST /api/admin/live/refresh", s.admin(s.handleLiveRefresh))
 	mux.HandleFunc("GET /api/admin/session", s.handleSession)
 	mux.HandleFunc("POST /api/admin/login", s.handleLogin)
 	mux.HandleFunc("POST /api/admin/logout", s.handleLogout)

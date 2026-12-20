@@ -71,6 +71,7 @@ if grep -q '"selfHosted":true' <<<"$body"; then pass "/api/status identifies the
 # ----------------------------------------------------------- authentication
 echo ""
 echo "2. Admin authentication"
+expect_status "live data endpoint answers" 200 "$(code_of "$API_URL/api/live")"
 expect_status "anonymous release list rejected" 401 "$(code_of "$API_URL/api/admin/releases")"
 expect_status "forged session cookie rejected" 401 "$(code_of -H 'Cookie: cl_session=9999999999.forged' "$API_URL/api/admin/releases")"
 expect_status "wrong password rejected" 401 "$(code_of -X POST -H 'Content-Type: application/json' -d '{"password":"definitely-wrong"}' "$API_URL/api/admin/login")"
