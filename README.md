@@ -24,7 +24,7 @@ Then the course roadmap, the methodology (sources, cleaning, processing, limitat
 
 ## The course roadmap, phase by phase
 
-The site doubles as teaching material. A roadmap bar under the header (and the cards in the "Roadmap" section) leads through the eight phases of the course, one after another; "Whole project" is the finished site.
+The site doubles as teaching material. A roadmap bar under the header (and the cards in the "Roadmap" section) leads through the eight phases of the course (plus a ninth, beyond the course), one after another; "Whole project" is the finished site.
 
 | Phase | Task | Page |
 |---|---|---|
@@ -36,8 +36,25 @@ The site doubles as teaching material. A roadmap bar under the header (and the c
 | 6 | Website part 1: comparing categories | `#/phase/6`: homepage plus chapters 4 and 6 |
 | 7 | Website part 2: time and distribution | `#/phase/7`: everything in phase 6 plus chapters 1, 2, 3, 5 and 7 |
 | 8 | Website part 3: spatial data | `#/phase/8`: everything in phase 7 plus the map (chapter 8) |
+| 9 | Beyond the course: live data | `#/phase/9`: everything in phase 8 plus chapter 9, numbers measured now |
 
 Phases 6 to 8 are cumulative: each shows the website as it stood after that task. They reuse the same chapter code as the whole project, so there is nothing to keep in sync. Each phase page opens with the original task and a list of what it delivers.
+
+## Live data (chapter 9)
+
+The yearly data is always a year or more old, so chapter 9 adds two series that are measured continuously, both public and needing no API key: CO₂ at Mauna Loa (NOAA GML, daily and monthly) and the carbon intensity of Great Britain's electricity (Carbon Intensity API, half-hourly, measured and forecast).
+
+This is where the Go server does something a static site cannot:
+
+| | Self-hosted server | GitHub Pages |
+|---|---|---|
+| Collecting | `server/live.go` polls the sources on a schedule (grid every 30 min, CO₂ every 6 h) | `preprocessing/fetch_live.py` runs in the Pages workflow, four times a day |
+| History | Stored in the data volume (`live.json`), 14 days of grid readings and growing from first start | Whatever the API returns for the last 13 days at build time |
+| Reaching the page | `GET /api/live`, plus `GET /api/live/stream` (server-sent events) to push a message when new data arrive | `data/live-snapshot.json`, read when the page loads |
+| If a source is down | Keeps the old data, records the failure, the page says "last check failed" | Keeps the previous snapshot for that source |
+| Manual refresh | `POST /api/admin/live/refresh` (administrator only) | Re-run the workflow |
+
+The page tries the server first and falls back to the snapshot, so the same chapter works in both places. Settings (all optional): `LIVE_ENABLED` (default `true`), `LIVE_GRID_MINUTES`, `LIVE_CO2_MINUTES`.
 
 The methodology (sources, cleaning, what I did about missing values, limitations) is at the bottom of the site.
 

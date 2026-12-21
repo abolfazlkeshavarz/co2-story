@@ -22,7 +22,7 @@ Header (sticky; brand + Story / Methodology / Team / Admin) → hero (context, f
 
 ## Course roadmap and phase pages
 
-A dark roadmap bar sits under the header on every page: *Whole project* and phases 1 to 8, with `aria-current="page"` on the open one. Phase pages use the same tokens as the story. Phases 1 to 5 are written documents (hero with the original task in a collapsible, a list of deliverables, sections, previous/next links). Phases 6 to 8 render the homepage, Section 1 and every chapter introduced up to that phase, with a "New in phase N" badge on the new ones. The routes are hash-based (`#/phase/N`) so the site stays a static GitHub Pages deployment, and each phase page is built once, on first visit, from a separate chunk.
+A dark roadmap bar sits under the header on every page: *Whole project* and phases 1 to 9, with `aria-current="page"` on the open one. Phase pages use the same tokens as the story. Phases 1 to 5 are written documents (hero with the original task in a collapsible, a list of deliverables, sections, previous/next links). Phases 6 to 8 render the homepage, Section 1 and every chapter introduced up to that phase, with a "New in phase N" badge on the new ones. The routes are hash-based (`#/phase/N`) so the site stays a static GitHub Pages deployment, and each phase page is built once, on first visit, from a separate chunk.
 
 ## SVG styling rule
 
