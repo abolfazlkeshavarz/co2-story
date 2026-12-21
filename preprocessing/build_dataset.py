@@ -33,6 +33,7 @@ PANEL_FROM = 1990         # consumption-based accounting starts here
 TRAJ_FROM = 1950
 MAX_GAP = 2               # longest run of missing years that may be interpolated
 GDP_LAST_YEAR = 2022      # last year of the Maddison Project data
+TRAJ_MIN_POP = 50_000     # per-person trends skip country-years with fewer inhabitants (tiny denominators)
 
 # Entities drawn individually in the "who built the stock" chart. Their
 # CO2 is summed against the world total; the remainder is "Rest of world".
@@ -220,6 +221,10 @@ def build(raw_dir: Path, out_dir: Path) -> dict:
             "co2": [value(entity, y, "co2") for y in panel_years],
             "cons": [value(entity, y, "consumption_co2") for y in panel_years],
         }
+        # A country with people cannot emit exactly nothing: a zero in the
+        # consumption accounts is a source artefact (Namibia 1990), so it is missing.
+        for field in ("cons", "conspc"):
+            raw_cols[field] = [None if v == 0 else v for v in raw_cols[field]]
         gdp = [value(entity, y, "gdp") for y in panel_years]
         raw_cols["gdppc"] = [
             (g / p) if (g is not None and p) else None
@@ -264,7 +269,11 @@ def build(raw_dir: Path, out_dir: Path) -> dict:
     for entity, iso in sorted(iso_of.items(), key=lambda kv: kv[1]):
         if iso not in panel:
             continue
-        series = [rnd(value(entity, y, "co2_per_capita"), 2) for y in traj_years]
+        series = [
+            rnd(value(entity, y, "co2_per_capita"), 2)
+            if (value(entity, y, "population") or 0) >= TRAJ_MIN_POP else None
+            for y in traj_years
+        ]
         if any(v is not None for v in series):
             trajectories[iso] = series
     trajectories["WORLD"] = [rnd(value("World", y, "co2_per_capita"), 2) for y in traj_years]
@@ -304,6 +313,7 @@ def build(raw_dir: Path, out_dir: Path) -> dict:
         "world_from": WORLD_FROM,
         "panel_from": PANEL_FROM,
         "traj_from": TRAJ_FROM,
+        "traj_min_pop": TRAJ_MIN_POP,
         "max_interpolated_gap_years": MAX_GAP,
         "sources": sources,
         "quality": quality,

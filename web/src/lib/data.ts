@@ -17,7 +17,7 @@ export interface Quality {
 }
 export interface Meta {
   title: string; last_year: number; gdp_last_year: number; world_from: number;
-  panel_from: number; traj_from: number; max_interpolated_gap_years: number;
+  panel_from: number; traj_from: number; traj_min_pop: number; max_interpolated_gap_years: number;
   sources: SourceRecord[]; quality: Quality;
 }
 export interface WorldRow { year: number; fossil: number | null; luc: number | null; cumulative: number | null; population: number | null; }

@@ -71,6 +71,11 @@ class EndToEndTest(unittest.TestCase):
                                          cumulative_co2=base * 10, share_global_cumulative_co2=0.2,
                                          share_global_co2=0.3,
                                          consumption_co2=base if year >= 1990 else ""))
+                # a tiny territory: absurd per-person values while it has few inhabitants,
+                # and a zero in the consumption accounts in 1990
+                tiny_pop = 1_500 if year <= 1970 else 80_000
+                rows.append(make_row("Tinyland", year, "TNY", co2=1, co2_per_capita=600 if year <= 1970 else 12,
+                                     population=tiny_pop, consumption_co2=(0 if year == 1990 else 1) if year >= 1990 else ""))
             with (raw / "owid-co2-data.csv").open("w", encoding="utf-8", newline="") as fh:
                 writer = csv.DictWriter(fh, fieldnames=COLUMNS)
                 writer.writeheader()
@@ -79,12 +84,13 @@ class EndToEndTest(unittest.TestCase):
                 "name,alpha-2,alpha-3,country-code,iso_3166-2,region,sub-region,intermediate-region,"
                 "region-code,sub-region-code,intermediate-region-code\n"
                 "China,CN,CHN,156,x,Asia,Eastern Asia,,142,030,\n"
-                "United States,US,USA,840,x,Americas,Northern America,,019,021,\n",
+                "United States,US,USA,840,x,Americas,Northern America,,019,021,\n"
+                "Tinyland,TN,TNY,999,x,Americas,Caribbean,,019,029,\n",
                 encoding="utf-8")
             (raw / "SOURCES.json").write_text("[]", encoding="utf-8")
 
             meta = bd.build(raw, out)
-            self.assertEqual(meta["quality"]["countries_in_panel"], 2)
+            self.assertEqual(meta["quality"]["countries_in_panel"], 3)
             for name in ("meta", "insights", "world", "groups", "panel", "trajectories"):
                 self.assertTrue((out / f"{name}.json").exists(), name)
 
@@ -105,6 +111,16 @@ class EndToEndTest(unittest.TestCase):
             # the map joins on the numeric ISO code, which must come through from the UN table
             self.assertEqual(panel["countries"]["CHN"]["id"], 156)
             self.assertEqual(panel["countries"]["USA"]["id"], 840)
+
+            # tiny denominators are not trended; a zero consumption figure is missing, not zero
+            traj = json.loads((out / "trajectories.json").read_text(encoding="utf-8"))
+            tiny = traj["series"]["TNY"]
+            self.assertIsNone(tiny[0])                                   # 1950, 1,500 people
+            self.assertEqual(tiny[1971 - bd.TRAJ_FROM], 12)              # 80,000 people
+            self.assertEqual(traj["series"]["CHN"][0], 4.0)
+            self.assertIsNone(panel["data"]["TNY"]["cons"][0])           # 1990 zero
+            self.assertEqual(panel["data"]["TNY"]["cons"][1], 1.0)
+            self.assertEqual(meta["traj_min_pop"], bd.TRAJ_MIN_POP)
 
             insights = json.loads((out / "insights.json").read_text(encoding="utf-8"))
             for label in ("first", "last"):
