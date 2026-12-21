@@ -61,7 +61,7 @@ func (s *Store) Init(seedDir string) error {
 		id := string(trimSpace(raw))
 		if _, err := os.Stat(filepath.Join(s.releasesDir(), id, "index.html")); err == nil && idPattern.MatchString(id) {
 			s.setActive(id)
-			return nil
+			return s.upgradeSeed(seedDir)
 		}
 	}
 	// Nothing usable: pick the newest installed release, else the seed.
@@ -79,11 +79,55 @@ func (s *Store) Init(seedDir string) error {
 		return err
 	}
 	info := readVersionFile(staging)
-	info.ID = "seed-" + time.Now().UTC().Format("20060102T150405Z")
+	info.ID = s.newSeedID()
 	info.Source = "image"
 	info.Size = treeSize(staging)
 	info.Uploaded = time.Now().UTC()
 	return s.Install(staging, info)
+}
+
+// upgradeSeed makes a NEW image take effect. The site baked into the image is installed on the very
+// first start only, so without this a server that was deployed once would keep serving that first site
+// forever, whatever image is loaded later. If the live release is itself an image release (nobody has
+// deliberately activated an upload) and the image now carries a different build, install it and switch.
+// A release that was uploaded or activated by hand is never replaced.
+func (s *Store) upgradeSeed(seedDir string) error {
+	cur, err := s.Get(s.ActiveID())
+	if err != nil || cur.Source != "image" {
+		return nil
+	}
+	if _, err := os.Stat(filepath.Join(seedDir, "index.html")); err != nil {
+		return nil // no site in this image: keep what is live
+	}
+	seed := readVersionFile(seedDir)
+	if seed.Built == cur.Built && seed.Commit == cur.Commit && seed.Version == cur.Version {
+		return nil // same build: nothing to do
+	}
+	staging, err := s.Staging()
+	if err != nil {
+		return err
+	}
+	if err := copyTree(seedDir, staging); err != nil {
+		return err
+	}
+	info := readVersionFile(staging)
+	info.ID = s.newSeedID()
+	info.Source = "image"
+	info.Size = treeSize(staging)
+	info.Uploaded = time.Now().UTC()
+	return s.Install(staging, info)
+}
+
+// newSeedID is "seed-<UTC time>", with a counter appended if that id is already taken.
+func (s *Store) newSeedID() string {
+	base := "seed-" + time.Now().UTC().Format("20060102T150405Z")
+	id := base
+	for n := 2; ; n++ {
+		if _, err := os.Stat(filepath.Join(s.releasesDir(), id)); os.IsNotExist(err) {
+			return id
+		}
+		id = fmt.Sprintf("%s-%d", base, n)
+	}
 }
 
 func (s *Store) setActive(id string) {
