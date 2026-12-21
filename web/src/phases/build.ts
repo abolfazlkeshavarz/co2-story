@@ -2,7 +2,7 @@ import { AUTHOR, GROUP_NAME } from "../config";
 import { esc, h } from "../lib/dom";
 import { bindInsights } from "../lib/bind";
 import type { Insights, Meta } from "../lib/data";
-import { CHAPTERS, renderChapter } from "../sections/story";
+import { CHAPTERS, numberChapters, renderChapter } from "../sections/story";
 import { renderIntro } from "../sections/intro";
 import { PHASES, homeHref, phaseHref, type Phase } from "./phases";
 
@@ -88,7 +88,9 @@ export function buildPhase(n: number, insights: Insights, meta: Meta): HTMLEleme
       <p class="phase-site-sub">${GROUP_NAME} · ${AUTHOR}</p>
     </div>`;
     page.append(home, renderIntro(meta, `p${n}-`));
-    CHAPTERS.filter((c) => c.phase <= n).forEach((c) => page.append(renderChapter(c, insights, meta, { idPrefix: `p${n}-`, markNew: n })));
+    const shown = CHAPTERS.filter((c) => c.phase <= n);
+    const numbers = numberChapters(shown); // this phase numbers its own chapters 1, 2, 3 ... with no gaps
+    shown.forEach((c) => page.append(renderChapter(c, insights, meta, { idPrefix: `p${n}-`, markNew: n, numbers })));
     bindInsights(page, insights, { last_year: meta.last_year });
   }
   page.append(pager(n));

@@ -90,7 +90,7 @@ export const CHAPTERS: Chapter[] = [
     lede: "Per-person emissions tell whether growth and carbon can be separated. Compare the countries below, or add any other from the list, to see who peaked and who is still climbing.",
     figureTitle: "CO₂ per person since 1950",
     figureSub: "Production-based, tonnes per person per year. The dashed line is the world average.",
-    caption: "Source: Global Carbon Budget and population estimates via Our World in Data. A falling per-person line can partly reflect imported goods (see Chapter 4) rather than lower real consumption.",
+    caption: "Source: Global Carbon Budget and population estimates via Our World in Data. A falling per-person line can partly reflect imported goods (see {ch:consumption}) rather than lower real consumption.",
     takeaway: `The United Kingdom is down ${b("decoupling.United Kingdom.change_from_peak", "frac")} from its ${b("decoupling.United Kingdom.peak_year", "year", "1971")} peak, Germany ${b("decoupling.Germany.change_from_peak", "frac")} from ${b("decoupling.Germany.peak_year", "year", "1979")}, the US ${b("decoupling.United States.change_from_peak", "frac")} and Italy ${b("decoupling.Italy.change_from_peak", "frac")} from ${b("decoupling.Italy.peak_year", "year", "2004")}. Iran, by contrast, is still climbing: ${b("decoupling.Iran.latest", "num1")} t per person. China (${b("decoupling.China.latest", "num1")} t) now emits more per person than Germany, while India’s ${b("decoupling.India.latest", "num1")} t is less than half the world’s ${b("world.per_capita_end", "num1")} t.`,
     mount: async (slot) => { const t = await loadJson<Trajectories>("trajectories"); const p = await loadJson<Panel>("panel"); mountTrajectories(slot, t, p); },
   },
@@ -176,22 +176,42 @@ export const CHAPTERS: Chapter[] = [
   },
 ];
 
-export interface RenderOptions { idPrefix?: string; markNew?: number; }
+export interface RenderOptions {
+  idPrefix?: string;
+  markNew?: number;
+  /**
+   * Chapter numbers for THIS view (id -> 1, 2, 3 ...). Every view numbers the chapters it shows in order,
+   * so a phase that shows only some chapters has no gaps. Default: the numbers of the whole project.
+   */
+  numbers?: Record<string, number>;
+}
+
+/** Numbers 1, 2, 3 ... for the given chapters, in the order shown. */
+export function numberChapters(list: Chapter[]): Record<string, number> {
+  return Object.fromEntries(list.map((c, i) => [c.id, i + 1]));
+}
+
+/** "Chapter 4 · Insight: whose footprint?" shown as "Chapter 1 · ..." when it is the first chapter in the view. */
+const labelFor = (c: Chapter, k: number) => c.num.replace(/^Chapter \d+/, `Chapter ${k}`);
+/** Cross-references in the text are written {ch:id} and become "Chapter N" in the numbering of the view. */
+const resolveRefs = (html: string, numbers: Record<string, number>) =>
+  html.replace(/\{ch:([a-z]+)\}/g, (_m, id: string) => (numbers[id] ? `Chapter ${numbers[id]}` : "an earlier chapter"));
 
 /** Build one chapter section and start its charts when it scrolls into view. */
 export function renderChapter(c: Chapter, insights: Insights, meta: Meta, opts: RenderOptions = {}): HTMLElement {
   const pre = opts.idPrefix ?? "";
+  const numbers = opts.numbers ?? numberChapters(CHAPTERS);
   const figures: FigureSpec[] = [{ title: c.figureTitle, sub: c.figureSub, caption: c.caption, mount: c.mount }, ...(c.more ?? [])];
   const section = h("section", { class: "chapter", id: `${pre}${c.id}`, "aria-labelledby": `${pre}${c.id}-title` });
   const head = h("header", { class: "chapter-head" },
-    h("span", { class: "chapter-num" }, c.num),
+    h("span", { class: "chapter-num" }, labelFor(c, numbers[c.id] ?? 0)),
     h("h2", { id: `${pre}${c.id}-title` }, c.title));
   if (opts.markNew !== undefined && c.phase === opts.markNew) head.prepend(h("span", { class: "badge new-badge" }, `New in phase ${c.phase}`));
   const wrap = h("div", { class: "wrap" }, head, paragraph("lede", c.lede));
   for (const f of figures) {
     const slot = h("div", { class: "chart-slot loading" });
     const cap = h("figcaption", { class: "figcap" });
-    cap.innerHTML = f.caption;
+    cap.innerHTML = resolveRefs(f.caption, numbers);
     wrap.append(h("figure", { class: "figure" }, h("h3", { class: "figure-title" }, f.title), paragraph("figure-sub", f.sub), slot, cap));
     whenVisible(slot, () => {
       f.mount(slot, insights, meta)

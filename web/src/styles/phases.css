@@ -30,10 +30,8 @@
 .small-h { font-family: var(--font-text); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: var(--space-3) 0 0.4rem; }
 /* "On this page": a list built from the page's own headings */
 .outline { margin-top: var(--space-3); }
-.outline-list { list-style: none; min-width: 0; margin: 0; padding: 0; display: grid; gap: 0.15rem; max-width: var(--measure); counter-reset: o; }
-.outline-list li { counter-increment: o; }
+.outline-list { list-style: none; min-width: 0; margin: 0; padding: 0; display: grid; gap: 0.15rem; max-width: var(--measure); }
 .outline-list a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.6rem; min-height: 44px; padding: 0.35rem 0.7rem; border-left: 3px solid var(--rule); border-radius: 0 var(--radius) var(--radius) 0; color: var(--ink-2); text-decoration: none; }
-.outline-list a::before { content: counter(o); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 1.4ch; }
 .outline-list a:hover { background: var(--card); color: var(--ink); }
 .outline-list a[aria-current="location"] { border-left-color: var(--accent, #b23c0b); background: var(--card); color: var(--ink); font-weight: 600; }
 .o-tag { font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }

@@ -30,12 +30,12 @@ The site was built in four phases. A **Phases** tab in the header (a dropdown th
 
 | Phase | What it shows | Page |
 |---|---|---|
-| 1 | Comparing categories | `#/phase/1`: the homepage plus chapters 4 and 6 |
-| 2 | Time and distribution | `#/phase/2`: everything in phase 1 plus chapters 1, 2, 3, 5 and 7 |
+| 1 | Comparing categories | `#/phase/1`: the homepage plus two chapters (whose footprint, and comparing regions) |
+| 2 | Time and distribution | `#/phase/2`: everything in phase 1 plus five more chapters (seven in all) |
 | 3 | Spatial data | `#/phase/3`: everything in phase 2 plus the map (chapter 8) |
 | 4 | Live data | `#/phase/4`: everything in phase 3 plus chapter 9, numbers measured now |
 
-Phases are cumulative: each shows the website as it stood at that stage. They reuse the same chapter code as the whole project, so there is nothing to keep in sync. Each phase page opens with a short summary and an **On this page** list: it is built from the page's own headings, each entry scrolls to its section and the one being read is highlighted.
+Phases are cumulative: each shows the website as it stood at that stage. Every view numbers its own chapters 1, 2, 3 … in the order shown, so a phase never has gaps (phase 1 has Chapters 1 and 2); the whole project numbers them 1 to 9, then the takeaway. They reuse the same chapter code as the whole project, so there is nothing to keep in sync. Each phase page opens with a short summary and an **On this page** list: it is built from the page's own headings, each entry scrolls to its section and the one being read is highlighted.
 
 ## Live data (chapter 9)
 
