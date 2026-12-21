@@ -20,11 +20,11 @@
 
 Header (sticky; brand + Story / Methodology / Team / Admin) → hero (context, framing, three key figures, call to action) → six chapters (lede → figure → caption with source → takeaway) → Methodology (dark band) → Team → Footer (sources, licences, version).
 
-## Course roadmap and phase pages
+## Phases and phase pages
 
-Two build modes from one source. Default (server, Docker, release bundle): `index.html` is the whole project and `phase-1.html` … `phase-9.html` are separate pages (entry `phase-page.ts`). With `VITE_SINGLE_PAGE=true` (GitHub Pages workflow) only `index.html` is built and phases render inside it under `#/phase/N` (`main.ts`). Links come from `phaseHref` / `homeHref` in `phases.ts`.
+Two build modes from one source. Default (server, Docker, release bundle): `index.html` is the whole project and `phase-1.html` … `phase-4.html` are separate pages (entry `phase-page.ts`). With `VITE_SINGLE_PAGE=true` (GitHub Pages workflow) only `index.html` is built and phases render inside it under `#/phase/N` (`main.ts`). Links come from `phaseHref` / `homeHref` in `phases.ts`.
 
-A dark roadmap bar sits under the header on every page: *Whole project* and phases 1 to 9, with `aria-current="page"` on the open one. Phase pages use the same tokens as the story. Phases 1 to 5 are written documents (hero with the original task in a collapsible, a list of deliverables, sections, previous/next links). Phases 6 to 8 render the homepage, Section 1 and every chapter introduced up to that phase, with a "New in phase N" badge on the new ones. The routes are hash-based (`#/phase/N`) so the site stays a static GitHub Pages deployment, and each phase page is built once, on first visit, from a separate chunk.
+The header has a **Phases** tab: a button whose dropdown lists *Whole project* and phases 1 to 4 (light card, no dark bar). It opens on click and while the mouse rests on it, closes on Escape, outside click or moving away, and marks the open phase with `aria-current="page"` (`renderPhaseBar` in `phases.ts`). On small screens the menu spans the width. Phase pages use the same tokens as the story. Each opens with a summary and an "On this page" list generated from the page's own headings (`fillOutline` in `build.ts`: click to scroll, the section being read is highlighted), then the homepage, Section 1 and every chapter introduced up to that phase, with a "New in phase N" badge on the new ones. The routes are hash-based (`#/phase/N`) so the site stays a static GitHub Pages deployment, and each phase page is built once, on first visit, from a separate chunk.
 
 ## SVG styling rule
 

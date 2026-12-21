@@ -34,7 +34,7 @@ export function renderFooter(el: HTMLElement, meta: Meta, version: { version: st
     <div><h2>Data sources</h2><ul>${links}<li><a href="https://globalcarbonbudget.org/" rel="noopener">Global Carbon Budget</a></li></ul></div>
     <div><h2>Explore</h2><ul>
       <li><a href="${HOME}#story">The story</a></li>
-      <li><a href="${HOME}#roadmap">Course roadmap</a></li>
+      <li><a href="${HOME}#roadmap">Phases</a></li>
       <li><a href="${HOME}#methodology">Methodology</a></li>
       ${REPO_URL ? `<li><a href="${esc(REPO_URL)}" rel="noopener">Source code</a></li><li><a href="${esc(REPO_URL)}/releases/latest" rel="noopener">Downloadable releases</a></li>` : ""}
       <li><a href="#top">Back to top ↑</a></li>

@@ -28,7 +28,7 @@ export interface FigureSpec {
 
 export interface Chapter {
   id: string;
-  /** Course phase in which this chapter first appears (6 = comparing categories, 7 = time and distribution, 8 = maps, 9 = live data). */
+  /** Phase in which this chapter first appears (1 = comparing categories, 2 = time and distribution, 3 = maps, 4 = live data). */
   phase: number;
   num: string;
   title: string;
@@ -45,7 +45,7 @@ const b = (path: string, fmt?: string, fallback = "…") => `<span class="num" d
 
 export const CHAPTERS: Chapter[] = [
   {
-    id: "climb", phase: 7, num: "Chapter 1 · The problem",
+    id: "climb", phase: 2, num: "Chapter 1 · The problem",
     title: "A hockey stick, drawn by industry",
     lede: `In 1850 the world released about ${b("world.fossil_start", "gt", "0.2")} billion tonnes of CO₂ from fossil fuels and cement. In ${b("last_year", "year", "2024")} it released ${b("world.fossil_end", "gt")}. Move across the chart to read any year.`,
     figureTitle: "Global CO₂ emissions per year",
@@ -55,7 +55,7 @@ export const CHAPTERS: Chapter[] = [
     mount: async (slot) => { const w = await loadJson<World>("world"); const i = await loadJson<Insights>("insights"); mountGlobalLine(slot, w.rows, i); },
   },
   {
-    id: "stock", phase: 7, num: "Chapter 2 · Evidence: the stock",
+    id: "stock", phase: 2, num: "Chapter 2 · Evidence: the stock",
     title: "Who built the stock?",
     lede: "Warming follows the CO₂ that has accumulated in the atmosphere, not any single year’s flow. Switch between the yearly flow and the running total to see how differently they rank the big emitters.",
     figureTitle: "CO₂ emissions by country, 1850 onward",
@@ -65,7 +65,7 @@ export const CHAPTERS: Chapter[] = [
     mount: async (slot) => { const g = await loadJson<Groups>("groups"); const i = await loadJson<Insights>("insights"); mountStacked(slot, g, i); },
   },
   {
-    id: "footprints", phase: 7, num: "Chapter 3 · Evidence: the people",
+    id: "footprints", phase: 2, num: "Chapter 3 · Evidence: the people",
     title: "Same planet, very different footprints",
     lede: "Totals hide how much each person emits. Press play to watch every country move across three decades of growth: richer usually means more CO₂ per person, but the link is loose.",
     figureTitle: "CO₂ per person against income, 1990 to 2022",
@@ -75,7 +75,7 @@ export const CHAPTERS: Chapter[] = [
     mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountScatter(slot, p, meta); },
   },
   {
-    id: "consumption", phase: 6, num: "Chapter 4 · Insight: whose footprint?",
+    id: "consumption", phase: 1, num: "Chapter 4 · Insight: whose footprint?",
     title: "Emitted here, consumed there",
     lede: "Standard accounts count CO₂ where it is released. Consumption-based accounts count it where the goods are used. The distance between the two dots is the emissions a country imports or exports through trade.",
     figureTitle: "Production versus consumption emissions",
@@ -85,7 +85,7 @@ export const CHAPTERS: Chapter[] = [
     mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); mountDumbbell(slot, p, meta); },
   },
   {
-    id: "curve", phase: 7, num: "Chapter 5 · Insight: is it bending?",
+    id: "curve", phase: 2, num: "Chapter 5 · Insight: is it bending?",
     title: "Some curves have turned",
     lede: "Per-person emissions tell whether growth and carbon can be separated. Compare the countries below, or add any other from the list, to see who peaked and who is still climbing.",
     figureTitle: "CO₂ per person since 1950",
@@ -95,7 +95,7 @@ export const CHAPTERS: Chapter[] = [
     mount: async (slot) => { const t = await loadJson<Trajectories>("trajectories"); const p = await loadJson<Panel>("panel"); mountTrajectories(slot, t, p); },
   },
   {
-    id: "regions", phase: 6, num: "Chapter 6 · Comparing categories",
+    id: "regions", phase: 1, num: "Chapter 6 · Comparing categories",
     title: "Five regions, five different ledgers",
     lede: "The same emissions data can be cut by category in many ways, and each chart type answers a slightly different question. Below, the five world regions (and their UN sub-regions) are compared with a grouped bar, a heatmap, a 100% stacked bar, a waffle chart and a circle packing.",
     figureTitle: "Grouped bars: CO₂ per person by region",
@@ -131,7 +131,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "spread", phase: 7, num: "Chapter 7 · Distribution",
+    id: "spread", phase: 2, num: "Chapter 7 · Distribution",
     title: "The average hides the spread",
     lede: "Every chart so far summarises countries by a total or an average. A distribution shows the whole crowd: where most countries sit, how far the extremes are, and how that has shifted over time.",
     figureTitle: "Box plot with every country as a dot",
@@ -149,7 +149,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: "map", phase: 8, num: "Chapter 8 · Where",
+    id: "map", phase: 3, num: "Chapter 8 · Where",
     title: "Put it on the map",
     lede: "A map is the right chart when location is the question. It also carries a trap: big countries get more ink than they deserve. Colour the world by what a country emits, by what it consumes, or by the gap between the two, and try different projections.",
     figureTitle: "CO₂ per person, by country",
@@ -159,7 +159,7 @@ export const CHAPTERS: Chapter[] = [
     mount: async (slot, _i, meta) => { const p = await loadJson<Panel>("panel"); await mountChoropleth(slot, p, meta); },
   },
   {
-    id: "now", phase: 9, num: "Chapter 9 · Now",
+    id: "now", phase: 4, num: "Chapter 9 · Now",
     title: "What the air and the grid say today",
     lede: "Every chart above is built from yearly totals that arrive a year or more late. These two are measured continuously. The first is the carbon already in the air, read on a Hawaiian volcano since 1958. The second is how much CO₂ each unit of electricity in Britain is producing, half hour by half hour, so you can see a grid cleaning up and fouling again within a single day.",
     figureTitle: "CO₂ in the atmosphere, Mauna Loa (the Keeling curve)",

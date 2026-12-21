@@ -50,7 +50,7 @@ admin() { ADMIN_PASSWORD="$PASSWORD" API_URL="$BASE" bash scripts/admin.sh "$@";
 
 [[ "$(code "$BASE/health")" == "200" ]] && pass "/health answers 200" || fail "/health"
 [[ "$(code "$BASE/")" == "200" ]] && pass "the site is served" || fail "site /"
-[[ "$(code "$BASE/phase-1.html")" == "200" && "$(code "$BASE/phase-9.html")" == "200" ]] \
+[[ "$(code "$BASE/phase-1.html")" == "200" && "$(code "$BASE/phase-4.html")" == "200" ]] \
   && pass "every phase has its own page" || fail "phase pages missing (single-page build?)"
 curl -sI --max-time 10 "$BASE/" | tr -d '\r' | grep -qi '^content-security-policy:' \
   && pass "security headers are set" || fail "no Content-Security-Policy header"

@@ -2,19 +2,6 @@
    Course roadmap and phase pages. Design tokens come from base.css.
    --------------------------------------------------------------------------- */
 
-/* roadmap bar: whole project + nine phases */
-.phase-bar { background: var(--ink); color: #efe9db; border-bottom: 1px solid #000; }
-.phase-bar .wrap { display: flex; align-items: center; gap: var(--space-2); }
-.pb-label { margin: 0; font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: #bdb5a2; white-space: nowrap; display: none; }
-@media (min-width: 64rem) { .pb-label { display: block; } }
-.pb-list { list-style: none; margin: 0; padding: 0.35rem 0; display: flex; gap: 0.1rem; overflow-x: auto; scrollbar-width: thin; flex: 1; }
-.pb-list a { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0 0.6rem; min-height: 44px; border-radius: 999px; color: #efe9db; text-decoration: none; font-size: var(--step--1); font-weight: 550; white-space: nowrap; border: 1px solid transparent; }
-.pb-list a:hover { background: #2c2a25; }
-.pb-list a[aria-current="page"] { background: #fffdf8; color: var(--ink); }
-.pb-num { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #3d3a33; font-size: 0.75rem; font-weight: 700; }
-.pb-list a[aria-current="page"] .pb-num { background: var(--accent); color: #fff; }
-@media (max-width: 40rem) { .pb-text { display: none; } .pb-list a[data-phase="0"] .pb-text, .pb-list a[aria-current="page"] .pb-text { display: inline; } }
-
 /* roadmap cards (home page) */
 .roadmap { padding: var(--space-6) 0; background: var(--paper-2); border-bottom: 1px solid var(--rule); }
 .road-grid { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
@@ -40,11 +27,17 @@
 .phase-hero { padding: var(--space-5) 0 var(--space-4); background: radial-gradient(50rem 22rem at 90% -20%, #f3d9c966, transparent 70%), var(--paper); border-bottom: 1px solid var(--rule); }
 .phase-hero h1 { font-size: var(--step-4); max-width: 24ch; }
 .phase-hero .dek { font-size: var(--step-1); color: var(--ink-2); max-width: 54ch; }
-.brief { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 0 var(--space-3); margin: var(--space-2) 0; max-width: 56rem; }
-.brief summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
-.brief p { margin-top: 0; max-width: none; color: var(--ink-2); }
 .small-h { font-family: var(--font-text); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: var(--space-3) 0 0.4rem; }
-.delivers { margin: 0; padding-left: 1.2rem; max-width: var(--measure); }
+/* "On this page": a list built from the page's own headings */
+.outline { margin-top: var(--space-3); }
+.outline-list { list-style: none; min-width: 0; margin: 0; padding: 0; display: grid; gap: 0.15rem; max-width: var(--measure); counter-reset: o; }
+.outline-list li { counter-increment: o; }
+.outline-list a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.6rem; min-height: 44px; padding: 0.35rem 0.7rem; border-left: 3px solid var(--rule); border-radius: 0 var(--radius) var(--radius) 0; color: var(--ink-2); text-decoration: none; }
+.outline-list a::before { content: counter(o); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 1.4ch; }
+.outline-list a:hover { background: var(--card); color: var(--ink); }
+.outline-list a[aria-current="location"] { border-left-color: var(--accent, #b23c0b); background: var(--card); color: var(--ink); font-weight: 600; }
+.o-tag { font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.o-text { flex: 1 1 18ch; min-width: 0; overflow-wrap: anywhere; }
 .phase-home { padding: var(--space-4) 0 0; }
 .phase-site-title { font-family: var(--font-display); font-size: var(--step-5); font-weight: 650; line-height: 1.04; margin: 0; max-width: none; }
 .phase-site-sub { font-family: var(--font-display); font-size: var(--step-1); color: var(--ink-2); margin: 0.4rem 0 0; }
@@ -114,3 +107,22 @@
 .takeaway-list { max-width: var(--measure); padding-left: 1.2rem; }
 .team-more { margin-top: var(--space-3); }
 @media (max-width: 40rem) { .site-nav a[href="#about"], .site-nav a[href="#roadmap"] { display: none; } }
+
+/* "Phases" tab in the header: a dropdown on click or hover */
+.phases-dd { position: relative; display: inline-flex; }
+.phases-btn { font: inherit; font-size: var(--step--1); font-weight: 550; color: var(--ink-2); background: none; border: 0; border-radius: 8px; padding: 0.7rem 0.75rem; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; }
+.phases-btn:hover, .phases-btn[aria-expanded="true"] { background: var(--paper-2); color: var(--ink); }
+.phases-btn[data-active] { color: var(--accent); }
+.pb-caret { font-size: 0.8em; transition: transform .15s; }
+.phases-btn[aria-expanded="true"] .pb-caret { transform: rotate(180deg); }
+.phases-menu { position: absolute; top: calc(100% - 0.25rem); right: 0; z-index: 60; list-style: none; margin: 0; padding: 0.4rem; width: min(22rem, 92vw); max-height: min(34rem, 80vh); overflow-y: auto; background: var(--card, #fffdf8); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: 0 12px 32px #1b1a1726; }
+.phases-menu[hidden] { display: none; }
+.phases-menu li + li { margin-top: 0.1rem; }
+.phases-menu a { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; padding: 0.35rem 0.6rem; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: var(--step--1); font-weight: 550; }
+.phases-menu a:hover, .phases-menu a:focus-visible { background: var(--paper-2); }
+.phases-menu a[aria-current="page"] { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--accent); }
+.pm-num { flex: none; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--paper-2); border: 1px solid var(--rule); font-size: 0.75rem; font-weight: 700; }
+.phases-menu a[aria-current="page"] .pm-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pm-text { display: grid; line-height: 1.25; }
+.pm-text small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+@media (max-width: 40rem) { .phases-dd { position: static; } .phases-menu { position: fixed; top: 3.6rem; left: 4vw; right: 4vw; width: auto; } }

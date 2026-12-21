@@ -1,4 +1,4 @@
-// Entry point of the phase pages (phase-1.html … phase-9.html).
+// Entry point of the phase pages (phase-1.html … phase-4.html).
 // The whole project lives on index.html (main.ts); every phase is its own page.
 import "@fontsource-variable/roboto-slab";
 import "@fontsource/fira-sans/400.css";
