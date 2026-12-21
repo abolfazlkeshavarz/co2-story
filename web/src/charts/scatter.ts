@@ -1,3 +1,4 @@
+import "d3-transition"; // adds selection.transition(); d3 alone is tree-shaken out of production builds
 import { Delaunay, type Selection, axisBottom, axisLeft, line, max, scaleLinear, scaleLog, scaleSqrt, select } from "d3";
 import { responsive, isNarrow, prefersReducedMotion } from "../lib/chart";
 import { h } from "../lib/dom";
