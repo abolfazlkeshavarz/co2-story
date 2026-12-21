@@ -13,7 +13,7 @@ import { bindInsights } from "./lib/bind";
 import { loadJson, type Insights, type Meta } from "./lib/data";
 import { renderStory } from "./sections/story";
 import { renderIntro } from "./sections/intro";
-import { AUTHOR, GROUP_NAME } from "./config";
+import { AUTHOR, GROUP_NAME, SINGLE_PAGE } from "./config";
 import { PHASES, markPhaseBar, renderPhaseBar, renderRoadmap } from "./phases/phases";
 import { renderMethodology } from "./sections/method";
 import { renderFooter, renderTeam } from "./sections/chrome";
@@ -25,7 +25,7 @@ let adminAvailable = false;
 let insightsData: Insights | null = null;
 let metaData: Meta | null = null;
 let current: "home" | "phase" | "admin" | "" = "";
-const phasePages = new Map<number, HTMLElement>();
+const phasePages = new Map<number, HTMLElement>(); // single-page build only
 const SITE_TITLE = "The Carbon Ledger — who emitted, who emits, who consumes";
 
 function showHome(hash: string): void {
@@ -39,6 +39,7 @@ function showHome(hash: string): void {
   else if (!wasHome) window.scrollTo(0, 0);
 }
 
+/** Single-page build: a phase is shown inside index.html, built the first time it is opened. */
 async function showPhase(n: number): Promise<void> {
   if (!insightsData || !metaData) return;
   $("public-view").hidden = true; $("admin-view").hidden = true; $("phase-view").hidden = false;
@@ -70,7 +71,8 @@ function route(): void {
     window.scrollTo(0, 0);
     void renderAdmin($("admin-view"));
   } else if (phase && PHASES.some((p) => p.n === Number(phase[1]))) {
-    void showPhase(Number(phase[1]));
+    if (SINGLE_PAGE) void showPhase(Number(phase[1]));
+    else location.replace(`phase-${phase[1]}.html`); // old bookmark: phases used to be #/phase/N
   } else {
     if (hash.startsWith("#/admin")) history.replaceState(null, "", location.pathname);
     showHome(hash);

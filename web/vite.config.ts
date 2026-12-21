@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
 
@@ -23,5 +24,11 @@ export default defineConfig({
   // (self-hosted) and under /<repo>/ on GitHub Pages.
   base: "./",
   plugins: [versionFile()],
-  build: { target: "es2022", sourcemap: false, chunkSizeWarningLimit: 600, assetsInlineLimit: 0 } // 0: the server CSP (font-src self) forbids data: fonts,
+  build: {
+    target: "es2022", sourcemap: false, chunkSizeWarningLimit: 600,
+    assetsInlineLimit: 0, // the server CSP (font-src self) forbids data: fonts
+    // Server build: index.html is the whole project and phase-1.html … phase-9.html are one page per phase.
+    // GitHub Pages build (VITE_SINGLE_PAGE=true): index.html only, phases live under #/phase/N.
+    rollupOptions: { input: Object.fromEntries(["index", ...(process.env.VITE_SINGLE_PAGE === "true" ? [] : Array.from({ length: 9 }, (_, i) => `phase-${i + 1}`))].map((k) => [k, resolve(__dirname, `${k}.html`)])) },
+  },
 });

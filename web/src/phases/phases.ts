@@ -1,3 +1,5 @@
+import { SINGLE_PAGE } from "../config";
+
 export interface Phase {
   n: number;
   short: string;
@@ -67,11 +69,13 @@ export const PHASES: Phase[] = [
   },
 ];
 
-export const phaseHref = (n: number) => `#/phase/${n}`;
+export const phaseHref = (n: number) => (SINGLE_PAGE ? `#/phase/${n}` : `phase-${n}.html`);
+/** Link to the whole project (the home page). */
+export const homeHref = SINGLE_PAGE ? "#/" : "index.html";
 
 /** Roadmap bar: whole project plus the nine phases, one after another. */
 export function renderPhaseBar(el: HTMLElement): void {
-  const items = [`<li><a href="#/" data-phase="0">Whole project</a></li>`, ...PHASES.map((p) => `<li><a href="${phaseHref(p.n)}" data-phase="${p.n}"><span class="pb-num">${p.n}</span><span class="pb-text">${p.short}</span></a></li>`)];
+  const items = [`<li><a href="${homeHref}" data-phase="0">Whole project</a></li>`, ...PHASES.map((p) => `<li><a href="${phaseHref(p.n)}" data-phase="${p.n}"><span class="pb-num">${p.n}</span><span class="pb-text">${p.short}</span></a></li>`)];
   el.innerHTML = `<div class="wrap"><p class="pb-label">Course roadmap</p><ol class="pb-list">${items.join("")}</ol></div>`;
 }
 
@@ -96,7 +100,7 @@ export function renderRoadmap(el: HTMLElement): void {
   <div class="wrap">
     <p class="eyebrow">For students</p>
     <h2 id="roadmap-title">The course roadmap, phase by phase</h2>
-    <p class="lede">This site was built step by step. Open any phase to see the task and exactly what was delivered at that stage: phases 1 to 5 are the written tasks, phases 6 to 8 are the website as it stood after each new section, and phase 9 adds live data beyond the course. The page you are on is the finished project.</p>
+    <p class="lede">This site was built step by step. Open any phase to see the task and exactly what was delivered at that stage: phases 1 to 5 are the written tasks, phases 6 to 8 are the website as it stood after each new section, and phase 9 adds live data beyond the course. ${SINGLE_PAGE ? "The page you are on is the finished project." : "Each phase is its own page; this home page is the finished project."}</p>
     <ol class="road-grid">${cards}</ol>
   </div>`;
 }

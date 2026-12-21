@@ -63,6 +63,11 @@ if [[ "$code" == "200" ]]; then ok "GET /health -> 200"; else bad "GET /health -
 code=$(http_code "$API_URL/")
 if [[ "$code" == "200" ]]; then ok "website page served"; else bad "GET / -> $code"; fi
 
+for n in 1 9; do
+  code=$(http_code "$API_URL/phase-${n}.html")
+  if [[ "$code" == "200" ]]; then ok "phase page phase-${n}.html served"; else bad "GET /phase-${n}.html -> $code (is this a multi-page build?)"; fi
+done
+
 # The self-hosting API must identify itself; the admin API must refuse anonymous callers.
 body=$(curl -sS --max-time 10 "$API_URL/api/status" 2>/dev/null || true)
 if grep -q '"selfHosted":true' <<<"$body"; then ok "GET /api/status reports the self-hosted server"; else bad "GET /api/status did not answer as expected: ${body:0:80}"; fi

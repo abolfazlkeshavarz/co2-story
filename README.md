@@ -26,7 +26,9 @@ Then the course roadmap, the methodology (sources, cleaning, processing, limitat
 
 The site doubles as teaching material. A roadmap bar under the header (and the cards in the "Roadmap" section) leads through the eight phases of the course (plus a ninth, beyond the course), one after another; "Whole project" is the finished site.
 
-| Phase | Task | Page |
+**One page or many.** The self-hosted server build gives every phase its own page (`phase-1.html` … `phase-9.html`) and keeps the whole project on `index.html`. The GitHub Pages build is a single page: the same phases open inside `index.html` as `#/phase/N` (the workflow sets `VITE_SINGLE_PAGE=true`). The table below shows the single-page address; on the server use `phase-N.html`. Old `#/phase/N` links on the server redirect to the page.
+
+| Phase | Task | Page (server build: `phase-N.html`) |
 |---|---|---|
 | 1 | Critique a real visualization | `#/phase/1`: critique of the "flatten the curve" diagram, with a D3 redraw |
 | 2 | Colour and perception on trial | `#/phase/2`: seven verdicts with six interactive demonstrations |

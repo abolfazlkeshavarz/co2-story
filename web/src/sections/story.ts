@@ -1,5 +1,6 @@
 import { whenVisible } from "../lib/chart";
 import { bindInsights } from "../lib/bind";
+import { HOME } from "../config";
 import { h } from "../lib/dom";
 import { loadJson, type Groups, type Insights, type Meta, type Panel, type Trajectories, type World } from "../lib/data";
 import { mountGlobalLine } from "../charts/globalLine";
@@ -234,7 +235,7 @@ function closing(): HTMLElement {
         <li><strong>The air today</strong> (Chapter 9) shows the stock still rising, and a single country’s grid swinging several-fold within days.</li>
       </ul>
       <p>None of the three is “the” right count. A fair debate needs all of them on the table, and the limits of each stated openly, which is what the methodology below tries to do.</p>
-      <p><a class="cta" href="#methodology">Read how the data was handled <span aria-hidden="true">↓</span></a></p>
+      <p><a class="cta" href="${HOME}#methodology">Read how the data was handled <span aria-hidden="true">↓</span></a></p>
     </div>`;
   return s;
 }

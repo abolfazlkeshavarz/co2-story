@@ -1,4 +1,4 @@
-import { AUTHOR, GROUP_NAME, REPO_URL, TEAM } from "../config";
+import { AUTHOR, GROUP_NAME, HOME, REPO_URL, TEAM } from "../config";
 import { esc } from "../lib/dom";
 import type { Meta } from "../lib/data";
 
@@ -33,9 +33,9 @@ export function renderFooter(el: HTMLElement, meta: Meta, version: { version: st
     </div>
     <div><h2>Data sources</h2><ul>${links}<li><a href="https://globalcarbonbudget.org/" rel="noopener">Global Carbon Budget</a></li></ul></div>
     <div><h2>Explore</h2><ul>
-      <li><a href="#story">The story</a></li>
-      <li><a href="#roadmap">Course roadmap</a></li>
-      <li><a href="#methodology">Methodology</a></li>
+      <li><a href="${HOME}#story">The story</a></li>
+      <li><a href="${HOME}#roadmap">Course roadmap</a></li>
+      <li><a href="${HOME}#methodology">Methodology</a></li>
       ${REPO_URL ? `<li><a href="${esc(REPO_URL)}" rel="noopener">Source code</a></li><li><a href="${esc(REPO_URL)}/releases/latest" rel="noopener">Downloadable releases</a></li>` : ""}
       <li><a href="#top">Back to top ↑</a></li>
     </ul></div>

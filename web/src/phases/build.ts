@@ -4,7 +4,7 @@ import { bindInsights } from "../lib/bind";
 import type { Insights, Meta } from "../lib/data";
 import { CHAPTERS, renderChapter } from "../sections/story";
 import { renderIntro } from "../sections/intro";
-import { PHASES, phaseHref, type Phase } from "./phases";
+import { PHASES, homeHref, phaseHref, type Phase } from "./phases";
 import { renderPhase1 } from "./p1";
 import { renderPhase2 } from "./p2";
 import { renderPhase3 } from "./p3";
@@ -14,8 +14,8 @@ function pager(n: number): HTMLElement {
   const prev = PHASES.find((p) => p.n === n - 1), next = PHASES.find((p) => p.n === n + 1);
   const nav = h("nav", { class: "phase-pager", "aria-label": "Previous and next phase" });
   nav.innerHTML = `<div class="wrap pager-inner">
-    ${prev ? `<a class="pager-link prev" href="${phaseHref(prev.n)}"><span class="small">← Phase ${prev.n}</span><strong>${prev.title}</strong></a>` : `<a class="pager-link prev" href="#/"><span class="small">← Back</span><strong>Whole project</strong></a>`}
-    ${next ? `<a class="pager-link next" href="${phaseHref(next.n)}"><span class="small">Phase ${next.n} →</span><strong>${next.title}</strong></a>` : `<a class="pager-link next" href="#/"><span class="small">Finished →</span><strong>See the whole project</strong></a>`}
+    ${prev ? `<a class="pager-link prev" href="${phaseHref(prev.n)}"><span class="small">← Phase ${prev.n}</span><strong>${prev.title}</strong></a>` : `<a class="pager-link prev" href="${homeHref}"><span class="small">← Back</span><strong>Whole project</strong></a>`}
+    ${next ? `<a class="pager-link next" href="${phaseHref(next.n)}"><span class="small">Phase ${next.n} →</span><strong>${next.title}</strong></a>` : `<a class="pager-link next" href="${homeHref}"><span class="small">Finished →</span><strong>See the whole project</strong></a>`}
   </div>`;
   return nav;
 }

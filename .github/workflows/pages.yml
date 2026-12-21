@@ -42,6 +42,7 @@ jobs:
         working-directory: web
         env:
           VITE_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          VITE_SINGLE_PAGE: "true" # Pages: one page; the self-hosted server build has a page per phase
           APP_COMMIT: ${{ github.sha }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
