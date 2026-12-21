@@ -88,3 +88,19 @@ env_get() {
   [[ -f "$file" ]] || return 0
   grep -E "^${key}=" "$file" | head -1 | cut -d= -f2-
 }
+
+# ---------------------------------------------------------------------------
+# set_env_value <file> <KEY> <value>
+#
+# Replaces KEY=... in a .env file, or appends it. Edits the file as data (sed),
+# never executes it.
+# ---------------------------------------------------------------------------
+set_env_value() {
+  local file="$1" key="$2" value="$3" escaped
+  escaped="$(printf '%s' "$value" | sed -e 's/[\\|&]/\\&/g')"
+  if grep -q "^${key}=" "$file"; then
+    sed -i "s|^${key}=.*|${key}=${escaped}|" "$file"
+  else
+    printf '%s=%s\n' "$key" "$value" >> "$file"
+  fi
+}

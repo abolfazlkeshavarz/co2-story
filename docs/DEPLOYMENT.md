@@ -4,6 +4,8 @@ Two targets share one codebase: **GitHub Pages** (static, no admin tab) and **yo
 
 ## A. GitHub Pages
 
+Pages is built as a single page (`VITE_SINGLE_PAGE=true`): phases open as `#/phase/N` inside `index.html`. The server build (sections B and C) has one page per phase.
+
 1. Push the repository to GitHub and make it public.
 2. *Settings → Pages → Build and deployment → Source: GitHub Actions*.
 3. Every push to `main` runs `.github/workflows/pages.yml`, which builds `web/` with a relative base path (so `https://abolfazlkeshavarz.github.io/co2-story/` works) and publishes `web/dist`.
@@ -30,7 +32,20 @@ The generated admin password is printed once and stored in `/opt/carbon-ledger/.
 
 If the server cannot build (small VPS, restricted registry access): build the image on your machine with `make images-bundle`, copy `dist/carbon-ledger-image.tar.gz` to the server, run `make load-images`; the bootstrap detects the loaded image and skips the build.
 
-Useful commands on the server: `make prod-logs`, `make prod-restart`, `make new-password`, `make backup`, `make deploy-health`.
+Useful commands on the server: `make prod-logs`, `make prod-restart`, `make admin-password`, `make backup`, `make deploy-health`.
+
+Other helpers (run `make` for the full list):
+
+| Command | What it does |
+|---|---|
+| `make env` | Create `.env.prod` with generated secrets (`DOMAIN=… LETSENCRYPT_EMAIL=… HTTP_PORT=…`). Never overwrites. |
+| `make admin-password` | New admin password (`PASSWORD='…'` to choose it); restarts the server only if it is running. |
+| `make admin-releases`, `make admin-activate ID=…`, `make admin-delete ID=…` | List, roll back to, or delete releases from the command line (production image has no shell, so this talks to the admin API). |
+| `make admin-live`, `make admin-live-refresh` | Live-data collector status, and fetch the sources now. |
+| `make docker-test` | Run the built image in a throw-away container and check health, headers, live collection, admin login. |
+
+The admin commands use `API_URL` and `ADMIN_PASSWORD` (default: `.env.prod`, or the dev server on :8080 with `devpassword`).
+On Windows, `make` needs Git Bash installed; the Makefile calls `bash` itself.
 
 ## C. Updating the running site (no SSH needed)
 

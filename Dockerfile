@@ -29,6 +29,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server . \
 # ---- 3. runtime -----------------------------------------------------------
 # "scratch" = an empty image: no shell, no package manager, nothing to patch.
 FROM scratch
+# The live-data collector calls HTTPS APIs, and scratch has no root certificates.
+COPY --from=server /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=server /out/server /app/server
 COPY --from=web /web/dist /app/site
 # /data is created owned by the unprivileged user so a fresh named volume

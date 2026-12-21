@@ -3,11 +3,15 @@
 # Dev-machine targets: data, test, dev, build, bundle, run, smoke, deploy-remote, images-bundle.
 # Server-side targets (prod-*, ssl, backup) are meant to be run on the VPS in the project directory.
 
-SHELL := /usr/bin/env bash
+SHELL := bash
 COMPOSE := docker compose --env-file .env.prod -f docker-compose.prod.yml
 VERSION ?= latest
 export VERSION
+ifeq ($(OS),Windows_NT)
+PYTHON ?= python
+else
 PYTHON ?= $(shell command -v python3 || command -v python)
+endif
 
 .DEFAULT_GOAL := help
 
@@ -54,7 +58,7 @@ run: build ## Serve the built site + admin API on http://localhost:8080 (passwor
 
 .PHONY: bundle
 bundle: ## Build dist-bundle/carbon-ledger-site-<version>.tar.gz + .sha256 (what a release contains)
-	./scripts/make-bundle.sh
+	bash ./scripts/make-bundle.sh
 
 # ---------------------------------------------------------------- production
 
@@ -84,14 +88,16 @@ prod-ps: check-env ## Container status
 	$(COMPOSE) ps
 
 ssl: check-env ## Get/renew the SSL certificate and configure host nginx (CHALLENGE=dns for DNS-01)
-	CHALLENGE=$(or $(CHALLENGE),http) ./scripts/deploy-host-nginx.sh
+	CHALLENGE=$(or $(CHALLENGE),http) bash ./scripts/deploy-host-nginx.sh
 
-.PHONY: new-password backup
-new-password: check-env ## Generate a new admin password and restart
-	@pw=$$(openssl rand -base64 12 | tr -d '\n=+/'); \
-	sed -i "s|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$$pw|" .env.prod; \
-	$(COMPOSE) up -d; \
-	echo "New admin password: $$pw"
+.PHONY: env admin-password new-password backup
+env: ## Create .env.prod with generated secrets (DOMAIN=... LETSENCRYPT_EMAIL=... HTTP_PORT=...)
+	bash ./scripts/init-env.sh
+
+admin-password: check-env ## Set a new admin password and restart (PASSWORD='...' to choose it)
+	bash ./scripts/rotate-admin-password.sh
+
+new-password: admin-password ## Alias of admin-password
 
 backup: ## Copy the uploaded releases out of the container into ./backups/
 	@mkdir -p backups
@@ -102,20 +108,44 @@ backup: ## Copy the uploaded releases out of the container into ./backups/
 
 .PHONY: deploy-check deploy-health smoke
 deploy-check: ## Pre-flight checks before deploying
-	./scripts/deploy-check.sh
+	bash ./scripts/deploy-check.sh
 
 deploy-health: ## Health check (HOST=https://ledger.geekliam.space for a remote one)
-	@if [ -n "$(HOST)" ]; then REMOTE=1 API_URL=$(HOST) ./scripts/health.sh; else ./scripts/health.sh; fi
+	@if [ -n "$(HOST)" ]; then REMOTE=1 API_URL=$(HOST) bash ./scripts/health.sh; else bash ./scripts/health.sh; fi
 
 smoke: ## End-to-end API test (API_URL=... ADMIN_PASSWORD=...)
-	./scripts/smoke-test.sh
+	bash ./scripts/smoke-test.sh
 
-.PHONY: deploy-remote images-bundle load-images
+.PHONY: deploy-remote images-bundle load-images docker-test
 deploy-remote: ## Push this project to the VPS and deploy it (SSH=root@host SSH_PORT=22)
-	./scripts/deploy-remote.sh $(SSH)
+	bash ./scripts/deploy-remote.sh $(SSH)
 
 images-bundle: ## Build the Docker image here and pack it into dist/ (for servers that cannot build)
-	./scripts/build-images.sh
+	bash ./scripts/build-images.sh
 
 load-images: ## (on the server) load the image bundle
-	./scripts/load-images.sh
+	bash ./scripts/load-images.sh
+
+docker-test: ## Run the built image in a throw-away container and check it end to end
+	bash ./scripts/docker-test.sh
+
+# --------------------------------------------------- admin CLI (talks to the API)
+
+.PHONY: admin-status admin-releases admin-activate admin-delete admin-live admin-live-refresh
+admin-status: ## Server version and active release (API_URL=... ADMIN_PASSWORD=...)
+	bash ./scripts/admin.sh status
+
+admin-releases: ## List releases
+	bash ./scripts/admin.sh releases
+
+admin-activate: ## Make a release live / roll back (ID=<release id>)
+	bash ./scripts/admin.sh activate $(ID)
+
+admin-delete: ## Delete an inactive release (ID=<release id>)
+	bash ./scripts/admin.sh delete $(ID)
+
+admin-live: ## Live-data collector status
+	bash ./scripts/admin.sh live
+
+admin-live-refresh: ## Fetch the live sources now
+	bash ./scripts/admin.sh live-refresh
